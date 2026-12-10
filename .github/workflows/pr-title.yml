@@ -1,0 +1,36 @@
+# PR 제목이 커밋 메시지 규칙(CONTRIBUTING.md 3장)을 따르는지 검사합니다.
+# Squash and merge를 하면 PR 제목이 그대로 develop의 커밋 메시지가 되기 때문입니다.
+name: PR 제목 검사
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 제목 형식 확인
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "PR 제목: $TITLE"
+          pattern='^(feat|fix|docs|style|refactor|test|chore|data): .+'
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "::error::PR 제목은 '<타입>: <요약>' 형식이어야 합니다. 예) feat: 기사 페이지에 수거 경로 지도 추가"
+            echo "::error::사용 가능한 타입: feat, fix, docs, style, refactor, test, chore, data"
+            exit 1
+          fi
+          summary="${TITLE#*: }"
+          if [ "${#summary}" -gt 50 ]; then
+            echo "::error::요약은 50자 이내로 써 주세요. (현재 ${#summary}자)"
+            exit 1
+          fi
+          case "$summary" in
+            Update|update|수정|업데이트|ㅇㅇ)
+              echo "::error::내용을 알 수 없는 요약('$summary')은 쓸 수 없습니다."
+              exit 1 ;;
+          esac
+          echo "통과"

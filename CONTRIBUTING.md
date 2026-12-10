@@ -94,6 +94,7 @@ chore: Railway 배포용 requirements 분리
 - 요약은 **한국어로, 50자 이내**, 마침표 없이 씁니다.
 - `Update`, `수정`, `ㅇㅇ` 처럼 내용을 알 수 없는 메시지는 쓰지 않습니다.
 - GitHub 웹에서 파일을 바로 고칠 때도 "Commit changes" 창의 메시지를 위 형식으로 바꿔 주세요.
+- PR 제목도 같은 형식으로 씁니다. Squash and merge를 하면 PR 제목이 그대로 커밋 메시지가 되기 때문에, 형식이 틀리면 **PR 제목 검사**(GitHub Actions)가 실패합니다. `develop` → `master` 릴리스 PR도 `chore: v1.1 릴리스`처럼 씁니다.
 
 ---
 
