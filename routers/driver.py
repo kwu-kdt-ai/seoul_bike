@@ -115,7 +115,7 @@ def update_orders_batch(
             select(Dispatch).where(
                 Dispatch.driver_id == driver.id, Dispatch.status == "진행중", Dispatch.id.notin_(ids)
             )
-        ).scalar_one_or_none()
+        ).scalars().first()
         if active is not None:
             raise HTTPException(400, "이미 진행 중인 지시서가 있습니다.")
         for o in orders:
@@ -155,7 +155,7 @@ def update_order(
             raise HTTPException(409, "대기 상태의 지시서만 시작할 수 있습니다.")
         active = session.execute(
             select(Dispatch).where(Dispatch.driver_id == driver.id, Dispatch.status == "진행중")
-        ).scalar_one_or_none()
+        ).scalars().first()
         if active is not None:
             raise HTTPException(400, "이미 진행 중인 지시서가 있습니다.")
         _apply_start(order)
