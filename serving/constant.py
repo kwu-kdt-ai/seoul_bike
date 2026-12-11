@@ -64,3 +64,16 @@ PM10_LABELS = [1, 2, 3, 4]
 
 MLFLOW_EXPERIMENT_NAME = "bike_demand_prediction_ensemble"
 FINAL_TEST_STAGE_TAG = "final_test"
+
+# MLflow 기록 서버 없이 Supabase Storage(공개 버킷)에서 바로 받는 타깃별 챔피언 모델.
+# ensemble.ipynb 최종 테스트(2026-07-26)에서 저장된 모델이며, 다시 학습하면 이 ID도 바꿔야 한다.
+MODEL_STORAGE_BASE_URL = (
+    "https://qaxxzwlndgeryckyxtit.supabase.co/storage/v1/object/public/"
+    "mlflow-artifacts/740550046990771108/models"
+)
+CHAMPION_MODEL_IDS = {
+    "general_rent_cnt": "m-dda2d8c69c1a4a0eb94d4ae2c33d09ed",
+    "general_rtn_cnt": "m-8c5e1056bad540458c58ed3f388cbf79",
+    "sprout_rent_cnt": "m-a7845580febf40cda63dd5d785532bba",
+    "sprout_rtn_cnt": "m-a02a2946ebb0489ab16be6b29cd8f381",
+}
