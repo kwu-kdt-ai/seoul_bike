@@ -6,11 +6,8 @@
 <!-- 예: close #12 (없으면 비워 두세요) -->
 
 ## 🧩 변경 유형
-- [ ] feat: 새 기능
-- [ ] fix: 버그 수정
-- [ ] docs: 문서
-- [ ] style / refactor: 코드 정리
-- [ ] chore / data: 설정·패키지·데이터
+<!-- 제목에 "feat:"처럼 쓰지 말고, 오른쪽 Labels에서 타입 라벨을 하나 붙여 주세요 -->
+<!-- feat · fix · docs · style · refactor · test · chore · data -->
 
 ## 🖼️ 스크린샷 (화면 변경 시)
 
