@@ -580,7 +580,7 @@ python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
 # 패키지 설치
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # 서버만 돌릴 거면 requirements.txt
 
 # 환경변수 설정 (.env 파일 생성)
 # DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
@@ -689,7 +689,8 @@ seoul_bike/
 │   │   ├── api.js, kakao-map.js, admin-*.js, driver-*.js, user-*.js 등
 │   └── *.html                  # 역할별 대시보드 및 화면 (index, admin, driver, user 등)
 ├── main.py                     # FastAPI 애플리케이션 진입점 (실행 파일)
-├── requirements.txt            # 프로젝트 패키지 의존성 명세
+├── requirements.txt            # 배포(서버 실행)용 패키지
+├── requirements-dev.txt        # 분석·학습·데이터 수집용 패키지 (requirements.txt 포함)
 ├── .gitignore                  # Git 추적 제외 파일 목록
 └── README.md                   # 프로젝트 소개 문서
 ```
