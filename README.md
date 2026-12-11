@@ -597,7 +597,8 @@ uvicorn main:app --reload
 
 ## 배포 환경 및 설정
 
-- **서버 환경**: Railway
+- **서버 환경**: Hugging Face Spaces (Docker) — `master`에 병합되면 GitHub Actions(`.github/workflows/deploy-hf.yml`)가 Space로 자동 배포
+- **환경 변수**: Space 설정(Settings → Variables and secrets)에 `.env`와 같은 값을 등록
 - **데이터베이스**: MySQL
 - **모델 스토리지**: Supabase Storage
 
