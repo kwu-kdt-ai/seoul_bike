@@ -593,6 +593,8 @@ uvicorn main:app --reload
 ```
 
 > 머신러닝 최종 모델(`.pkl`)은 서버 가동 시 Supabase S3 클라우드 스토리지에서 자동으로 Fetching 되므로 별도의 모델 파일 로컬 다운로드 불필요
+> - `MLFLOW_TRACKING_URI`가 없으면 `serving/constant.py`의 `CHAMPION_MODEL_IDS`에 고정된 챔피언 모델 4개를 Supabase Storage 공개 주소에서 받아 `~/.cache/seoul_bike_models`에 저장해 두고 씁니다 (첫 실행만 1분 남짓 걸림). 모델을 다시 학습하면 이 ID를 바꿔야 합니다.
+> - `MLFLOW_TRACKING_URI`를 설정하면 예전처럼 MLflow 기록 서버에서 최신 FinalTest 모델을 찾습니다.
 
 ---
 
