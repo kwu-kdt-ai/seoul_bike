@@ -18,16 +18,23 @@ def mysql_insert_ignore(table, conn, keys, data_iter):
     conn.execute(ignore_stmt)
 
 
-def load_monthly_data(target_month: int):
-    print(f"\n{target_month}월 데이터 수집 및 요약 적재 시작")
+# 표본 모드에서 매달 수집할 날짜 (둘째 주). 1년치 전체를 받으면 수집 시간과 DB 용량이
+# 너무 커서, 배포용 DB는 매달 1주씩만 받아 평균값(타깃 인코딩, 시간대별 순유출 등)을 계산한다.
+SAMPLE_DAYS = range(8, 15)
+
+
+def load_monthly_data(target_month: int, days=None):
+    """target_month월 대여 이력을 수집한다. days를 주면 그 날짜(일)만 수집한다."""
+    print(f"\n{target_month}월 데이터 수집 및 요약 적재 시작" + (f" ({days[0]}~{days[-1]}일)" if days else ""))
     db = get_session()
     key = os.getenv("RENT_HISTORY_KEY")
 
     target_stations = db.query(StationLoc.station_id).filter(StationLoc.district.in_(TARGET_DISTRICTS)).all()
     valid_ids = {s[0] for s in target_stations}
 
-    start_date = datetime(2024, target_month, 1)
-    end_date = datetime(2024, target_month, calendar.monthrange(2024, target_month)[1])
+    first_day, last_day = (days[0], days[-1]) if days else (1, calendar.monthrange(2024, target_month)[1])
+    start_date = datetime(2024, target_month, first_day)
+    end_date = datetime(2024, target_month, last_day)
     current = start_date
 
     try:
@@ -156,4 +163,10 @@ def load_monthly_data(target_month: int):
 
 if __name__ == "__main__":
     verify_db(engine)
-    load_monthly_data(int(input("수집할 월 입력: ")))
+    # python data/collect_rent_history_2024.py sample  -> 1~12월 각 둘째 주(8~14일)만 수집 (배포용 표본)
+    # python data/collect_rent_history_2024.py         -> 입력한 월 전체 수집 (학습용 전체 데이터)
+    if len(_sys.argv) > 1 and _sys.argv[1] == "sample":
+        for month in range(1, 13):
+            load_monthly_data(month, days=list(SAMPLE_DAYS))
+    else:
+        load_monthly_data(int(input("수집할 월 입력: ")))
