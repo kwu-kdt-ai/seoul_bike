@@ -1,0 +1,48 @@
+# PR에 타입 라벨(CONTRIBUTING.md 4장)이 하나 붙어 있는지, 제목이 규칙에 맞는지 검사합니다.
+# 타입은 제목 앞에 "feat:"처럼 쓰지 않고 라벨로 구분합니다.
+name: PR 라벨 검사
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+permissions: {}
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 타입 라벨과 제목 확인
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+        run: |
+          echo "PR 제목: $TITLE"
+          echo "라벨: ${LABELS:-(없음)}"
+          types="feat fix docs style refactor test chore data"
+          found=""
+          for l in $LABELS; do
+            for t in $types; do [ "$l" = "$t" ] && found="$found $t"; done
+          done
+          count=$(echo $found | wc -w)
+          if [ "$count" -eq 0 ]; then
+            echo "::error::오른쪽 Labels에서 타입 라벨을 하나 붙여 주세요: $types"
+            exit 1
+          elif [ "$count" -gt 1 ]; then
+            echo "::error::타입 라벨은 하나만 붙여 주세요. (현재:$found)"
+            exit 1
+          fi
+          if printf '%s' "$TITLE" | grep -Eq '^(feat|fix|docs|style|refactor|test|chore|data) ?:'; then
+            echo "::error::제목 앞의 '타입:'은 빼 주세요. 타입은 라벨로 구분합니다."
+            exit 1
+          fi
+          if [ "${#TITLE}" -gt 50 ]; then
+            echo "::error::제목은 50자 이내로 써 주세요. (현재 ${#TITLE}자)"
+            exit 1
+          fi
+          case "$TITLE" in
+            Update|update|수정|업데이트|ㅇㅇ)
+              echo "::error::내용을 알 수 없는 제목('$TITLE')은 쓸 수 없습니다."
+              exit 1 ;;
+          esac
+          echo "통과 (타입:$found)"
