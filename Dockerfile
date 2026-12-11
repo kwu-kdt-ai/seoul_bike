@@ -18,6 +18,8 @@ USER user
 ENV HOME=/home/user \
     PATH=/home/user/.local/bin:$PATH
 WORKDIR /home/user/app
+# 모델 캐시 볼륨이 이 폴더에 붙는다. 미리 만들어 두어야 볼륨도 user 소유로 생성된다.
+RUN mkdir -p /home/user/.cache
 
 COPY --chown=user requirements.txt .
 RUN pip install --user -r requirements.txt
