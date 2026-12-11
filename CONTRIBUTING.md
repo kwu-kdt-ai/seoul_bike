@@ -94,14 +94,17 @@ chore: Railway 배포용 requirements 분리
 - 요약은 **한국어로, 50자 이내**, 마침표 없이 씁니다.
 - `Update`, `수정`, `ㅇㅇ` 처럼 내용을 알 수 없는 메시지는 쓰지 않습니다.
 - GitHub 웹에서 파일을 바로 고칠 때도 "Commit changes" 창의 메시지를 위 형식으로 바꿔 주세요.
-- PR 제목도 같은 형식으로 씁니다. Squash and merge를 하면 PR 제목이 그대로 커밋 메시지가 되기 때문에, 형식이 틀리면 **PR 제목 검사**(GitHub Actions)가 실패합니다. `develop` → `master` 릴리스 PR도 `chore: v1.1 릴리스`처럼 씁니다.
+- PR은 제목 앞에 타입을 쓰지 않고 **타입 라벨**로 구분합니다 (4장 참고).
 
 ---
 
 ## 4. Pull Request(PR) 규칙
 
 1. **대상 브랜치(base)** 를 꼭 확인합니다. 일반 작업은 `develop`, 릴리스·hotfix만 `master`.
-2. PR 제목은 커밋 메시지와 같은 형식: `feat: 기사 페이지 수거 경로 지도 추가`
+2. PR 제목에는 타입을 쓰지 않고 요약만 씁니다: `기사 페이지 수거 경로 지도 추가`
+   - 대신 오른쪽 **Labels**에서 타입 라벨(`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `data`)을 **하나** 붙입니다.
+   - 라벨이 없거나 둘 이상이면, 또는 제목 앞에 `feat:`처럼 타입을 쓰면 **PR 라벨 검사**(GitHub Actions)가 실패해 병합할 수 없습니다.
+   - `develop` → `master` 릴리스 PR은 `v1.1 릴리스` 제목에 `chore` 라벨을 붙입니다.
 3. PR 본문은 템플릿(자동으로 채워짐)에 맞춰 작성합니다.
 4. 리뷰어를 **1명 이상** 지정하고, 승인(Approve)을 받은 뒤 병합합니다.
 5. 병합 방식
