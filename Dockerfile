@@ -1,5 +1,5 @@
-# Hugging Face Spaces(Docker SDK) 배포용 이미지
-# - Spaces는 컨테이너를 UID 1000 사용자로 실행하고 7860 포트로 접속을 받는다.
+# 배포용 이미지 (Oracle 무료 VM에서 deploy/update.sh가 빌드·실행)
+# - 컨테이너 안에서는 7860 포트로 받고, VM에서는 -p 80:7860 으로 80번 포트에 연결한다.
 # - 로컬에서도 docker build/run으로 똑같이 띄워 볼 수 있다 (환경 변수는 --env-file .env).
 FROM python:3.11-slim
 

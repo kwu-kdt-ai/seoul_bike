@@ -1,0 +1,32 @@
+name: Oracle VM 배포
+
+# master에 병합되면 Oracle 무료 VM에 SSH로 접속해 deploy/update.sh를 실행한다.
+# 필요한 설정 (GitHub 저장소 Settings → Secrets and variables → Actions):
+#   - Variable DEPLOY_HOST    : VM 공인 IP
+#   - Secret   DEPLOY_SSH_KEY : VM에 접속하는 SSH 개인 키 (VM 만들 때 내려받은 키 파일 내용)
+# DEPLOY_HOST가 없으면 이 작업은 건너뛴다 (VM에서 deploy/update.sh를 직접 실행해도 된다).
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-oracle
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_HOST != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: VM에서 update.sh 실행
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 600 /dev/null key
+          printf '%s\n' "$SSH_KEY" > key
+          ssh -i key -o StrictHostKeyChecking=accept-new "ubuntu@$HOST" 'bash ~/seoul_bike/deploy/update.sh'
