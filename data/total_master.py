@@ -411,11 +411,12 @@ def persist(infra_out: pd.DataFrame, demand_out: pd.DataFrame) -> None:
         conn.execute(text("DELETE FROM demand_prediction_master_2024"))
 
     logger.info("infra_master 적재 시작 (%d행)", len(infra_out))
-    infra_out.to_sql("infra_master", con=engine, if_exists="append", index=False, chunksize=5_000)
+    infra_out.to_sql("infra_master", con=engine, if_exists="append", index=False, chunksize=2_000)
     logger.info("infra_master 적재 완료")
 
     logger.info("demand_prediction_master_2024 적재 시작 (%d행)", len(demand_out))
-    demand_out.to_sql("demand_prediction_master_2024", con=engine, if_exists="append", index=False, chunksize=20_000)
+    # TiDB Cloud Starter는 쿼리 하나가 쓸 수 있는 메모리가 작아, 2만 행씩 넣으면 메모리 한도 초과(8176)로 취소된다.
+    demand_out.to_sql("demand_prediction_master_2024", con=engine, if_exists="append", index=False, chunksize=2_000)
     logger.info("demand_prediction_master_2024 적재 완료")
 
 
