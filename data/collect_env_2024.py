@@ -21,15 +21,25 @@ load_dotenv(os.path.join(BASE_DIR, '.env'), override=True)
 
 
 def get_with_retry(url, params):
-    """기상청 API허브는 한 달치 요청에 응답이 느려 30초 타임아웃에 자주 걸린다.
-    타임아웃을 넉넉히 주고 3번까지 다시 시도한다."""
-    for attempt in range(3):
+    """기상청 API허브는 한 달치 요청에 응답이 느려 타임아웃이나 504(게이트웨이 타임아웃)가 자주 난다.
+    타임아웃을 넉넉히 주고, 연결 오류와 5xx 응답은 5번까지 다시 시도한다."""
+    for attempt in range(5):
         try:
-            return requests.get(url, params=params, timeout=120)
+            response = requests.get(url, params=params, timeout=120)
+            if response.status_code < 500 or attempt == 4:
+                return response
         except requests.exceptions.RequestException:
-            if attempt == 2:
+            if attempt == 4:
                 raise
-            time.sleep(5 * (attempt + 1))
+        time.sleep(10 * (attempt + 1))
+
+
+def month_loaded(db, model, month):
+    """해당 월 데이터가 이미 들어 있으면 True. 다시 실행해도 같은 달이 두 번 쌓이지 않게 한다."""
+    start = datetime(YEAR, month, 1)
+    end = datetime(YEAR + 1, 1, 1) if month == 12 else datetime(YEAR, month + 1, 1)
+    return db.query(model.id).filter(model.measure_date >= start, model.measure_date < end).first() is not None
+
 
 from database.db_connection import SessionLocal
 from models.models import HourlyTemp2024, HourlyAir2024, HourlySnow2024, HourlyPrecip2024, EnvMaster2024
@@ -47,6 +57,9 @@ def collect_temp():
     url = "https://apihub.kma.go.kr/api/typ01/url/kma_sfctm3.php"
 
     for month in range(1, 13):
+        if month_loaded(db, HourlyTemp2024, month):
+            print(f"[{month}월] 기온 데이터 이미 있음, 건너뜀")
+            continue
         last_day = calendar.monthrange(YEAR, month)[1]
         params = {
             "tm1": f"{YEAR}{month:02d}010000",
@@ -123,6 +136,9 @@ def collect_precip():
     url = "https://apihub.kma.go.kr/api/typ01/url/kma_sfctm3.php"
 
     for month in range(1, 13):
+        if month_loaded(db, HourlyPrecip2024, month):
+            print(f"[{month}월] 강수량 데이터 이미 있음, 건너뜀")
+            continue
         last_day = calendar.monthrange(YEAR, month)[1]
         params = {
             "tm1": f"{YEAR}{month:02d}010000",
@@ -197,6 +213,9 @@ def collect_air():
     url = "https://apihub.kma.go.kr/api/typ01/url/kma_pm10.php"
 
     for month in range(1, 13):
+        if month_loaded(db, HourlyAir2024, month):
+            print(f"[{month}월] 미세먼지 데이터 이미 있음, 건너뜀")
+            continue
         last_day = calendar.monthrange(YEAR, month)[1]
         params = {
             "tm1": f"{YEAR}{month:02d}010000",
@@ -256,6 +275,9 @@ def collect_snow():
     url = "https://apihub.kma.go.kr/api/typ01/url/kma_sfctm3.php"
 
     for month in range(1, 13):
+        if month_loaded(db, HourlySnow2024, month):
+            print(f"[{month}월] 적설량 데이터 이미 있음, 건너뜀")
+            continue
         last_day = calendar.monthrange(YEAR, month)[1]
         params = {
             "tm1": f"{YEAR}{month:02d}010000",
