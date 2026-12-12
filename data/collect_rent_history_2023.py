@@ -21,10 +21,12 @@ def mysql_insert_ignore(table, conn, keys, data_iter):
 
 def load_dec_2023_padding_data():
     print("\n========== [Lag 변수 패딩용] 2023년 12월 마지막 주 데이터 수집 시작 ==========")
-    db = get_session()
     key = os.getenv("RENT_HISTORY_KEY")
 
-    target_stations = db.query(StationLoc.station_id).filter(StationLoc.district.in_(TARGET_DISTRICTS)).all()
+    # 대상 대여소만 조회하고 세션을 바로 닫는다. API 수집이 길어지는 동안 연결을 쥐고 있으면
+    # 클라우드 DB(TiDB)가 쉬는 연결을 끊어, 마지막 close에서 'Lost connection' 오류로 전체가 멈춘다.
+    with get_session() as db:
+        target_stations = db.query(StationLoc.station_id).filter(StationLoc.district.in_(TARGET_DISTRICTS)).all()
     valid_ids = {s[0] for s in target_stations}
 
     # 💡 수집 기간 고정: 2023년 12월 25일 ~ 2023년 12월 31일 (딱 7일치)
@@ -157,7 +159,6 @@ def load_dec_2023_padding_data():
     except Exception as e:
         print(f"시스템 에러 발생: {e}")
     finally:
-        db.close()
         print("2023년 12월 마지막 주 수집 프로세스 종료")
 
 

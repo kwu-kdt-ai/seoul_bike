@@ -1,6 +1,7 @@
 import os
 import sys
 import requests
+import time
 from dotenv import load_dotenv
 from sqlalchemy import text
 
@@ -53,12 +54,16 @@ def fetch_api_json(url, params=None):
     """
     API 호출 후 JSON 파싱 데이터 반환
     """
-    try:
-        res = requests.get(url, params=params, timeout=15)
-        res.raise_for_status()
+    # 일시적인 타임아웃·5xx로 한 구간이 통째로 빠지지 않도록 3번까지 다시 시도한다.
+    for attempt in range(3):
+        try:
+            res = requests.get(url, params=params, timeout=30)
+            res.raise_for_status()
 
-        return res.json()
+            return res.json()
 
-    except Exception as e:
-        print(f"API 에러 발생: {e}")
-        return None
+        except Exception as e:
+            if attempt == 2:
+                print(f"API 에러 발생: {e}")
+                return None
+            time.sleep(2 * (attempt + 1))

@@ -1,6 +1,7 @@
 import os
 import sys
 import requests
+import time
 import calendar
 from datetime import datetime
 from dotenv import load_dotenv
@@ -17,6 +18,18 @@ if _SCRIPT_DIR not in sys.path:
     sys.path.append(_SCRIPT_DIR)
 
 load_dotenv(os.path.join(BASE_DIR, '.env'), override=True)
+
+
+def get_with_retry(url, params):
+    """기상청 API허브는 한 달치 요청에 응답이 느려 30초 타임아웃에 자주 걸린다.
+    타임아웃을 넉넉히 주고 3번까지 다시 시도한다."""
+    for attempt in range(3):
+        try:
+            return requests.get(url, params=params, timeout=120)
+        except requests.exceptions.RequestException:
+            if attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 from database.db_connection import SessionLocal
 from models.models import HourlyTemp2024, HourlyAir2024, HourlySnow2024, HourlyPrecip2024, EnvMaster2024
@@ -43,7 +56,7 @@ def collect_temp():
             "authKey": key,
         }
 
-        response = requests.get(url, params=params, timeout=30)
+        response = get_with_retry(url, params)
         if response.status_code != 200:
             print(f"[{month}월] API 통신 실패: {response.status_code}")
             continue
@@ -119,7 +132,7 @@ def collect_precip():
             "authKey": key,
         }
 
-        response = requests.get(url, params=params)
+        response = get_with_retry(url, params)
         if response.status_code != 200:
             print(f"[{month}월] API 통신 실패: {response.status_code}")
             continue
@@ -192,7 +205,7 @@ def collect_air():
             "authKey": key
         }
 
-        response = requests.get(url, params=params)
+        response = get_with_retry(url, params)
         if response.status_code != 200:
             print(f"[{month}월] API 통신 실패: {response.status_code}")
             continue
@@ -252,7 +265,7 @@ def collect_snow():
             "authKey": key,
         }
 
-        response = requests.get(url, params=params)
+        response = get_with_retry(url, params)
         if response.status_code != 200:
             print(f"[{month}월] API 통신 실패: {response.status_code}")
             continue

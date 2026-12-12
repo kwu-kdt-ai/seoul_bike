@@ -26,10 +26,12 @@ SAMPLE_DAYS = range(8, 15)
 def load_monthly_data(target_month: int, days=None):
     """target_month월 대여 이력을 수집한다. days를 주면 그 날짜(일)만 수집한다."""
     print(f"\n{target_month}월 데이터 수집 및 요약 적재 시작" + (f" ({days[0]}~{days[-1]}일)" if days else ""))
-    db = get_session()
     key = os.getenv("RENT_HISTORY_KEY")
 
-    target_stations = db.query(StationLoc.station_id).filter(StationLoc.district.in_(TARGET_DISTRICTS)).all()
+    # 대상 대여소만 조회하고 세션을 바로 닫는다. API 수집이 길어지는 동안 연결을 쥐고 있으면
+    # 클라우드 DB(TiDB)가 쉬는 연결을 끊어, 마지막 close에서 'Lost connection' 오류로 전체가 멈춘다.
+    with get_session() as db:
+        target_stations = db.query(StationLoc.station_id).filter(StationLoc.district.in_(TARGET_DISTRICTS)).all()
     valid_ids = {s[0] for s in target_stations}
 
     first_day, last_day = (days[0], days[-1]) if days else (1, calendar.monthrange(2024, target_month)[1])
@@ -157,7 +159,6 @@ def load_monthly_data(target_month: int, days=None):
     except Exception as e:
         print(f"시스템 에러 발생: {e}")
     finally:
-        db.close()
         print(f"{target_month}월 프로세스 종료")
 
 
