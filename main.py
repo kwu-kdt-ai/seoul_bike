@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from database.db_connection import engine
@@ -50,3 +51,9 @@ app.include_router(driver_router)
 app.include_router(analytics_router)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+# 주소창에 서버 주소만 입력해도 첫 화면(로그인)이 열리도록 한다.
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/static/index.html")
