@@ -603,7 +603,7 @@ uvicorn main:app --reload
 - **서버 환경**: Oracle Cloud 무료 VM + Docker — `master`에 병합되면 GitHub Actions(`.github/workflows/deploy-oracle.yml`)가 VM에서 `deploy/update.sh`를 실행해 다시 배포
 - **처음 설치**: VM에서 `deploy/setup_oracle.sh` 한 번 실행 (Docker 설치, 80번 포트 열기, 빌드·실행)
 - **환경 변수**: VM의 `~/seoul_bike/.env`에 등록 (클라우드 DB는 `DB_SSL=true` 추가)
-- **데이터베이스**: MySQL
+- **데이터베이스**: TiDB Cloud 무료 플랜 (MySQL 호환, 코드는 그대로 PyMySQL로 연결) — 로컬 개발은 MySQL도 가능
 - **모델 스토리지**: Supabase Storage
 
 ---
