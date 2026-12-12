@@ -66,7 +66,7 @@ function reportCardHtml(r) {
             '<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">' +
                 '<div>' +
                     '<span class="text-muted small fw-bold me-2">' + reportLabel + '</span>' +
-                    '<span class="badge rounded-pill bg-light text-dark border">BIKE-' + String(r.bike_id).padStart(4, '0') + '</span>' +
+                    '<span class="badge rounded-pill bg-light text-dark border">BIKE-' + escapeHtml(String(r.bike_id).padStart(4, '0')) + '</span>' +
                 '</div>' +
                 '<span class="badge badge-dot rounded-pill ' + STATUS_BADGE_CLASS[progress] + ' text-nowrap">' + STATUS_FILTER_LABEL[progress] + '</span>' +
             '</div>' +
@@ -196,7 +196,7 @@ function selectDispatchStation(stationId) {
     document.getElementById('dispatchReportSummary').innerHTML =
         '<div class="d-flex flex-wrap gap-2">' +
         reports.map(function (r) {
-            return '<span class="badge rounded-pill bg-light text-dark border">BIKE-' + String(r.bike_id).padStart(4, '0') + '</span>';
+            return '<span class="badge rounded-pill bg-light text-dark border">BIKE-' + escapeHtml(String(r.bike_id).padStart(4, '0')) + '</span>';
         }).join('') +
         '</div>';
 

@@ -23,6 +23,9 @@
 
 - collect_rent_history_2024.py: 2024년 월별 대여 이력 세팅
   * 실행할 때마다 수집할 월(1~12)을 입력받으므로, 1월부터 12월까지 총 12번 반복 실행 필요
+  * 배포용 DB처럼 전체 데이터가 필요 없을 때는 `python data/collect_rent_history_2024.py sample`
+    로 실행하면 1~12월 각 둘째 주(8~14일)만 수집한다 (전체의 약 1/4, 서버가 쓰는 평균값 계산에 충분).
+    이 경우 collect_rent_history_2023.py(학습용 lag 패딩)는 건너뛰어도 된다.
 
 
 4. 실시간 데이터 (1번 완료 후 실행)
@@ -61,3 +64,9 @@
 
 
 * [참고] common_utils.py는 공통 모듈이므로 직접 실행 X
+
+[클라우드 DB(TiDB Cloud 등)에 적재할 때]
+- .env에 DB_SSL=true를 추가한다 (TLS 필수). 포트는 보통 4000.
+- collect_infra.py는 아래 두 파일을 로컬에서 읽는다. 저장소에 없으므로(.gitignore) 미리 받아 둬야 한다.
+  * data/infra_river_SHP/seoul_rivers_filtered.shp  (하천 공간정보)
+  * data/infra_business.csv                         (상권 정보)

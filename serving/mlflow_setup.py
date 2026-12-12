@@ -13,6 +13,9 @@ def configure_mlflow_environment() -> None:
     load_dotenv()
 
     mlflow_tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "")
+    if not mlflow_tracking_uri:
+        print("========== MLFLOW_TRACKING_URI 없음: Storage의 고정 챔피언 모델을 사용 ==========")
+        return
     mlflow.set_tracking_uri(mlflow_tracking_uri)
     print(f"========== MLflow 연동 완료: {mlflow_tracking_uri} ==========")
 

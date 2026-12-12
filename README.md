@@ -7,6 +7,7 @@
 * **배포 주소**: [https://web-production-xxxx.up.railway.app](https://web-production-xxxx.up.railway.app)
 * **API 문서(Swagger)**: [/docs](http://localhost:8000/docs)
 * **Notion**: https://app.notion.com/p/3288f1a411a480cea1bce63bf223a52c?source=copy_link
+* **발표 자료(PDF · PPTX)**: [GitHub Releases](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.0)에서 다운로드
 
 ---
 # 프로젝트 개요
@@ -580,7 +581,7 @@ python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
 # 패키지 설치
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # 서버만 돌릴 거면 requirements.txt
 
 # 환경변수 설정 (.env 파일 생성)
 # DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
@@ -592,12 +593,16 @@ uvicorn main:app --reload
 ```
 
 > 머신러닝 최종 모델(`.pkl`)은 서버 가동 시 Supabase S3 클라우드 스토리지에서 자동으로 Fetching 되므로 별도의 모델 파일 로컬 다운로드 불필요
+> - `MLFLOW_TRACKING_URI`가 없으면 `serving/constant.py`의 `CHAMPION_MODEL_IDS`에 고정된 챔피언 모델 4개를 Supabase Storage 공개 주소에서 받아 `~/.cache/seoul_bike_models`에 저장해 두고 씁니다 (첫 실행만 1분 남짓 걸림). 모델을 다시 학습하면 이 ID를 바꿔야 합니다.
+> - `MLFLOW_TRACKING_URI`를 설정하면 예전처럼 MLflow 기록 서버에서 최신 FinalTest 모델을 찾습니다.
 
 ---
 
 ## 배포 환경 및 설정
 
-- **서버 환경**: Railway
+- **서버 환경**: Oracle Cloud 무료 VM + Docker — `master`에 병합되면 GitHub Actions(`.github/workflows/deploy-oracle.yml`)가 VM에서 `deploy/update.sh`를 실행해 다시 배포
+- **처음 설치**: VM에서 `deploy/setup_oracle.sh` 한 번 실행 (Docker 설치, 80번 포트 열기, 빌드·실행)
+- **환경 변수**: VM의 `~/seoul_bike/.env`에 등록 (클라우드 DB는 `DB_SSL=true` 추가)
 - **데이터베이스**: MySQL
 - **모델 스토리지**: Supabase Storage
 
@@ -689,7 +694,8 @@ seoul_bike/
 │   │   ├── api.js, kakao-map.js, admin-*.js, driver-*.js, user-*.js 등
 │   └── *.html                  # 역할별 대시보드 및 화면 (index, admin, driver, user 등)
 ├── main.py                     # FastAPI 애플리케이션 진입점 (실행 파일)
-├── requirements.txt            # 프로젝트 패키지 의존성 명세
+├── requirements.txt            # 배포(서버 실행)용 패키지
+├── requirements-dev.txt        # 분석·학습·데이터 수집용 패키지 (requirements.txt 포함)
 ├── .gitignore                  # Git 추적 제외 파일 목록
 └── README.md                   # 프로젝트 소개 문서
 ```
