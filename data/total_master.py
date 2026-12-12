@@ -404,19 +404,29 @@ def build_demand_predict_master(
     return demand_prediction_master_2024_df
 
 
+def append_in_batches(df: pd.DataFrame, table: str, batch: int = 2_000) -> None:
+    """batch 행마다 따로 커밋하며 넣는다.
+    to_sql에 chunksize만 주면 전체가 트랜잭션 하나로 묶여, TiDB Cloud Starter의
+    메모리 한도(오류 8176)에 걸려 통째로 취소된다."""
+    for start in range(0, len(df), batch):
+        with engine.begin() as conn:
+            df.iloc[start:start + batch].to_sql(table, con=conn, if_exists="append", index=False)
+        if (start // batch) % 50 == 0:
+            logger.info("%s 적재 중: %d / %d행", table, min(start + batch, len(df)), len(df))
+
+
 def persist(infra_out: pd.DataFrame, demand_out: pd.DataFrame) -> None:
     with engine.begin() as conn:
         logger.info("기존 infra_master / demand_prediction_master_2024 행 삭제")
-        conn.execute(text("DELETE FROM infra_master"))
-        conn.execute(text("DELETE FROM demand_prediction_master_2024"))
+        conn.execute(text("TRUNCATE TABLE infra_master"))
+        conn.execute(text("TRUNCATE TABLE demand_prediction_master_2024"))
 
     logger.info("infra_master 적재 시작 (%d행)", len(infra_out))
-    infra_out.to_sql("infra_master", con=engine, if_exists="append", index=False, chunksize=2_000)
+    append_in_batches(infra_out, "infra_master")
     logger.info("infra_master 적재 완료")
 
     logger.info("demand_prediction_master_2024 적재 시작 (%d행)", len(demand_out))
-    # TiDB Cloud Starter는 쿼리 하나가 쓸 수 있는 메모리가 작아, 2만 행씩 넣으면 메모리 한도 초과(8176)로 취소된다.
-    demand_out.to_sql("demand_prediction_master_2024", con=engine, if_exists="append", index=False, chunksize=2_000)
+    append_in_batches(demand_out, "demand_prediction_master_2024")
     logger.info("demand_prediction_master_2024 적재 완료")
 
 
