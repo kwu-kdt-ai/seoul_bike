@@ -4,8 +4,8 @@
 
 > **서울시 공공자전거 따릉이의 수요 예측 및 관리자·기사·일반 회원 맞춤형 대시보드와 재배치 최적화 운영 지원 서비스**
 
-* **배포 주소**: [https://web-production-xxxx.up.railway.app](https://web-production-xxxx.up.railway.app)
-* **API 문서(Swagger)**: [/docs](http://localhost:8000/docs)
+* **배포 주소**: [https://168-110-15-196.sslip.io](https://168-110-15-196.sslip.io)
+* **API 문서(Swagger)**: [https://168-110-15-196.sslip.io/docs](https://168-110-15-196.sslip.io/docs)
 * **Notion**: https://app.notion.com/p/3288f1a411a480cea1bce63bf223a52c?source=copy_link
 * **발표 자료(PDF · PPTX)**: [GitHub Releases](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.0)에서 다운로드
 
@@ -601,8 +601,10 @@ uvicorn main:app --reload
 ## 배포 환경 및 설정
 
 - **서버 환경**: Oracle Cloud 무료 VM + Docker — `master`에 병합되면 GitHub Actions(`.github/workflows/deploy-oracle.yml`)가 VM에서 `deploy/update.sh`를 실행해 다시 배포
-- **처음 설치**: VM에서 `deploy/setup_oracle.sh` 한 번 실행 (Docker 설치, 80·443번 포트 열기, 빌드·실행)
-- **HTTPS**: `.env`에 `SITE_DOMAIN`(예: `168-110-15-196.sslip.io`)을 넣으면 Caddy(`deploy/Caddyfile`)가 인증서를 자동 발급·갱신해 HTTPS로 서비스하고, http 접속은 https로 넘긴다. 비워 두면 HTTP(80번)만 쓴다
+- **처음 설치**: VM에서 `deploy/setup_oracle.sh` 한 번 실행 (Docker 설치, VM 방화벽 80·443번 열기, 빌드·실행). Oracle 콘솔 VCN의 기본 보안 목록에도 TCP 80·443 수신 규칙(소스 `0.0.0.0/0`)이 있어야 밖에서 접속된다
+- **자동 배포 설정**: GitHub 저장소 Settings → Secrets and variables → Actions에 변수 `DEPLOY_HOST`(VM 공인 IP)와 시크릿 `DEPLOY_SSH_KEY`(VM SSH 개인 키)를 등록. `DEPLOY_HOST`가 없으면 자동 배포는 건너뛴다
+- **HTTPS**: `.env`에 `SITE_DOMAIN`(예: `168-110-15-196.sslip.io`)을 넣으면 Caddy(`deploy/Caddyfile`)가 인증서를 자동 발급·갱신해 HTTPS로 서비스하고, http 접속은 https로 넘긴다. 비워 두면 HTTP(80번)만 쓴다. 도메인을 바꾸면 카카오 개발자 콘솔의 Web 사이트 도메인에도 새 주소를 등록해야 지도가 뜬다
+- **계정**: 회원가입은 일반 회원(`user`)만 가능하다. 관리자·기사 계정은 일반 회원으로 가입한 뒤 DB의 `account` 테이블에서 `role`을 `admin`/`driver`로 바꾸고, 기사는 `district_id`(1 마포구, 2 강서구, 3 송파구, 4 영등포구)도 지정한다
 - **환경 변수**: VM의 `~/seoul_bike/.env`에 등록 (클라우드 DB는 `DB_SSL=true` 추가)
 - **데이터베이스**: TiDB Cloud 무료 플랜 (MySQL 호환, 코드는 그대로 PyMySQL로 연결) — 로컬 개발은 MySQL도 가능
 - **모델 스토리지**: Supabase Storage
