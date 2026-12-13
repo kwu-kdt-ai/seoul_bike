@@ -1,0 +1,12 @@
+# HTTPS 앞단 (deploy/update.sh가 caddy 컨테이너로 띄운다)
+# - SITE_DOMAIN(.env)에 대한 인증서를 Let's Encrypt에서 자동으로 받고 갱신한다.
+# - 도메인으로 들어온 http 요청은 Caddy가 자동으로 https로 넘긴다.
+{$SITE_DOMAIN} {
+	encode gzip
+	reverse_proxy seoul-bike:7860
+}
+
+# IP 주소 등 다른 주소로 들어온 http 요청도 https 도메인으로 보낸다.
+http:// {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
