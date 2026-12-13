@@ -8,8 +8,13 @@ cd "$(dirname "$0")/.."
 DOCKER="docker"
 $DOCKER info >/dev/null 2>&1 || DOCKER="sudo docker"
 
-git fetch origin master
-git reset --hard origin/master   # 배포용 폴더라 로컬 수정은 두지 않는다 (.env는 git이 건드리지 않음)
+if [ -z "${UPDATE_REEXEC:-}" ]; then
+  git fetch origin master
+  git reset --hard origin/master   # 배포용 폴더라 로컬 수정은 두지 않는다 (.env는 git이 건드리지 않음)
+  # 이 스크립트 자체가 바뀌었을 수 있으므로, 방금 받은 새 버전으로 다시 실행한다.
+  # (그대로 두면 이미 읽어 둔 옛 버전이 끝까지 실행된다)
+  UPDATE_REEXEC=1 exec bash deploy/update.sh
+fi
 
 $DOCKER build -t seoul-bike .
 $DOCKER rm -f seoul-bike 2>/dev/null || true
