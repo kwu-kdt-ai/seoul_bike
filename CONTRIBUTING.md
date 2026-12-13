@@ -8,7 +8,7 @@
 ## 1. 브랜치 구조
 
 ```
-master   ── 배포 브랜치 (Railway 자동 배포)
+master   ── 배포 브랜치 (Oracle VM 자동 배포)
   ↑ PR (릴리스)
 develop  ── 개발 통합 브랜치 (GitHub 기본 브랜치)
   ↑ PR
@@ -17,7 +17,7 @@ feature/* · fix/* · docs/* · refactor/*   ── 개인 작업 브랜치
 
 | 브랜치 | 용도 | 어디서 만들기 | 어디로 PR |
 |---|---|---|---|
-| `master` | 실제 서비스 배포본. **push하면 Railway에 바로 배포됨** | — | — |
+| `master` | 실제 서비스 배포본. **병합되면 Oracle VM에 바로 배포됨** | — | — |
 | `develop` | 기능을 모아 통합·테스트하는 곳 | — | `master` (릴리스할 때) |
 | `feature/<기능>` | 새 기능 개발 | `develop` | `develop` |
 | `fix/<버그>` | 버그 수정 | `develop` | `develop` |
@@ -88,7 +88,7 @@ git merge develop        # 충돌이 나면 해결 후 커밋
 feat: 관리자 대시보드에 구별 대여량 차트 추가
 fix: 로그인 후 사용자 페이지로 이동하지 않던 문제 수정
 docs: README MLOps 섹션 표 정리
-chore: Railway 배포용 requirements 분리
+chore: 배포용 requirements 분리
 ```
 
 - 요약은 **한국어로, 50자 이내**, 마침표 없이 씁니다.
@@ -121,7 +121,7 @@ chore: Railway 배포용 requirements 분리
 
 ## 5. 배포 (master)
 
-- `master`에 병합되면 **Railway가 자동 배포**합니다.
+- `master`에 병합되면 **GitHub Actions(`deploy-oracle.yml`)가 Oracle VM에 자동 배포**합니다. (약 3~4분, 배포 중 30초 정도 접속이 끊길 수 있음)
 - 배포는 PM과 합의 후 `develop` → `master` PR로 진행합니다.
 - 배포 후 사이트가 정상 동작하는지 확인하고, 문제가 있으면 `hotfix/*` 브랜치로 수정합니다.
 
