@@ -20,13 +20,16 @@ if [ "$(free -m | awk '/^Mem:/{print $2}')" -lt 2000 ] && [ ! -f /swapfile ]; th
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 fi
 
-# Oracle Ubuntu 이미지는 VM 안의 방화벽(iptables)이 22번 외 포트를 막아 둔다 → 80번 허용
+# Oracle Ubuntu 이미지는 VM 안의 방화벽(iptables)이 22번 외 포트를 막아 둔다 → 80(HTTP)·443(HTTPS) 허용
 # 마지막의 "나머지 거부(REJECT)" 규칙보다 앞에 넣어야 효과가 있다.
-if ! sudo iptables -C INPUT -m state --state NEW -p tcp --dport 80 -j ACCEPT 2>/dev/null; then
-  reject_line=$(sudo iptables -L INPUT --line-numbers -n | awk '/REJECT/{print $1; exit}')
-  sudo iptables -I INPUT "${reject_line:-1}" -m state --state NEW -p tcp --dport 80 -j ACCEPT
-  sudo netfilter-persistent save
-fi
+# (Oracle 콘솔의 VCN 보안 목록에도 80·443 수신 규칙이 있어야 밖에서 접속된다.)
+for port in 80 443; do
+  if ! sudo iptables -C INPUT -m state --state NEW -p tcp --dport "$port" -j ACCEPT 2>/dev/null; then
+    reject_line=$(sudo iptables -L INPUT --line-numbers -n | awk '/REJECT/{print $1; exit}')
+    sudo iptables -I INPUT "${reject_line:-1}" -m state --state NEW -p tcp --dport "$port" -j ACCEPT
+    sudo netfilter-persistent save
+  fi
+done
 
 [ -d "$APP_DIR/.git" ] || git clone -b master "$REPO_URL" "$APP_DIR"
 
