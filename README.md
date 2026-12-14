@@ -6,7 +6,7 @@
 
 * **배포 주소**: [https://168-110-15-196.sslip.io](https://168-110-15-196.sslip.io)
 * **API 문서(Swagger)**: [https://168-110-15-196.sslip.io/docs](https://168-110-15-196.sslip.io/docs)
-* **Notion**: https://app.notion.com/p/3288f1a411a480cea1bce63bf223a52c?source=copy_link
+* **프로젝트 관리**: [Notion](https://pitch-stocking-a41.notion.site/3288f1a411a480cea1bce63bf223a52c?source=copy_link)
 * **발표 자료(PDF · PPTX)**: [GitHub Releases](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.0)에서 다운로드
 
 ---
