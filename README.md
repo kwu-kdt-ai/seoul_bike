@@ -6,6 +6,7 @@
 
 * **배포 주소**: [https://168-110-15-196.sslip.io](https://168-110-15-196.sslip.io)
 * **API 문서(Swagger)**: [https://168-110-15-196.sslip.io/docs](https://168-110-15-196.sslip.io/docs)
+* **개발 기간**: 2026.07.06 \~ 2026.08.03 (4주)
 * **프로젝트 관리**: [Notion](https://pitch-stocking-a41.notion.site/3288f1a411a480cea1bce63bf223a52c?source=copy_link)
 * **발표 자료(PDF · PPTX)**: [GitHub Releases](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.0)에서 다운로드
 
@@ -87,13 +88,13 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 
 ## 3️⃣  팀원 및 역할
 
-| 이름 | 역할 | 담당 업무 | GitHub |
-|:---|:---|:---|:---|
-| **장수연** | PM | <ul><li>전체 총괄 및 일정 관리</li><li>GitHub 형상 관리</li><li>ORM 데이터베이스 설계</li><li>데이터 수집/전처리</li><li>ML 베이스라인 구축</li><li>하이퍼파라미터 튜닝</li><li>앙상블 모델링</li><li>백엔드 전체 구축(FastAPI)</li><li>Kakao Maps API 연동</li><li>ML 모델 서빙</li><li>UI/UX 디자인 및 구현</li><li>프론트엔드-백엔드 연동</li><li>전체 시스템 통합 및 배포</li></ul> | https://github.com/syeonris72 |
-| **박은비** | Deputy PM | <ul><li>PM 부재 시 팀 리딩 및 일정 관리 지원</li><li>인프라 데이터 수집/전처리</li><li>하천/공원 공간 데이터 전처리</li><li>인프라 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>UI/UX 디자인 및 구현</li><li>디버깅 및 사용성 개선 지원</li></ul> | https://github.com/eunbipark0223-max |
-| **전지혜** | 팀원 | <ul><li>인구 데이터 수집/전처리</li><li>인구 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>데이터 탐색 및 시각화</li><li>주요 변수 상관관계 분석</li><li>UI/UX 디자인 및 구현</li></ul> | https://github.com/jihye-jeon2 |
-| **김세호** | 팀원 | <ul><li>환경 데이터 수집/전처리</li><li>환경 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>앙상블 모델링 지원</li><li>UI/UX 디자인 및 구현</li></ul> | https://github.com/ccanna95168-hash |
-| **권덕윤** | 팀원 | <ul><li>인프라 데이터 수집</li><li>환경 데이터 수집/전처리</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>백엔드 구축(FastAPI) 보조</li><li>UI/UX 디자인 및 구현</li><li>디버깅 및 사용성 개선 지원</li></ul> | https://github.com/dukyoon13 |
+| 이름 | 역할 | 담당 업무 |
+|:---|:---|:---|
+| [**장수연**](https://github.com/syeonris72) | 팀장 | <ul><li>전체 총괄 및 일정 관리</li><li>GitHub 형상 관리</li><li>ORM 데이터베이스 설계</li><li>데이터 수집/전처리</li><li>ML 베이스라인 구축</li><li>하이퍼파라미터 튜닝</li><li>앙상블 모델링</li><li>백엔드 전체 구축(FastAPI)</li><li>Kakao Maps API 연동</li><li>ML 모델 서빙</li><li>UI/UX 디자인 및 구현</li><li>프론트엔드-백엔드 연동</li><li>전체 시스템 통합 및 배포</li></ul> |
+| [**박은비**](https://github.com/eunbipark0223-max) | 팀원 | <ul><li>팀장 부재 시 팀 리딩 및 일정 관리 지원</li><li>인프라 데이터 수집/전처리</li><li>하천/공원 공간 데이터 전처리</li><li>인프라 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>UI/UX 디자인 및 구현</li><li>디버깅 및 사용성 개선 지원</li></ul> |
+| [**전지혜**](https://github.com/jihye-jeon2) | 팀원 | <ul><li>인구 데이터 수집/전처리</li><li>인구 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>데이터 탐색 및 시각화</li><li>주요 변수 상관관계 분석</li><li>UI/UX 디자인 및 구현</li></ul> |
+| [**김세호**](https://github.com/ccanna95168-hash) | 팀원 | <ul><li>환경 데이터 수집/전처리</li><li>환경 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>앙상블 모델링 지원</li><li>UI/UX 디자인 및 구현</li></ul> |
+| [**권덕윤**](https://github.com/dukyoon13) | 팀원 | <ul><li>인프라 데이터 수집</li><li>환경 데이터 수집/전처리</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>백엔드 구축(FastAPI) 보조</li><li>UI/UX 디자인 및 구현</li><li>디버깅 및 사용성 개선 지원</li></ul> |
 
 ## 4️⃣  기술 스택
 
@@ -636,14 +637,14 @@ uvicorn main:app --reload
 
 ### 프로젝트 회고
 
-> 장수연(PM)
+> 장수연(팀장)
 - 데이터 분석 및 모델링 과정에서 팀원 지도 및 공백 인원의 역할까지 병행하며 프로젝트 총괄 완수 
 - 관리자 페이지의 실시간 데이터 연동 과정에서 발생한 예상치 못한 난제를 끝까지 파고들어 해결하며 핵심 기능 구현 성공 
 - 파편화된 팀원들의 미완성 작업 및 코드를 직접 수정 및 병합하여 단일 파이프라인으로 통합하고, GitHub 및 Notion 기반의 프로젝트 전담 문서화 완수 
-- 방대한 데이터와 과도한 목표 설정에 따른 일정 지연 및 인력 관리의 어려움 ⇒ PM으로서의 막중한 책임감과 체계적인 리소스 관리의 중요성을 깨닫고 실무 리더십 체득 
+- 방대한 데이터와 과도한 목표 설정에 따른 일정 지연 및 인력 관리의 어려움 ⇒ 팀장으로서의 막중한 책임감과 체계적인 리소스 관리의 중요성을 깨닫고 실무 리더십 체득 
 - 이번 프로젝트에서 축소되었던 분석 범위(자치구) 확대, 다인용 이용권 지원, 하이퍼파라미터 튜닝 실험 다양화 등 향후 서비스의 기능적 확장 및 성능 고도화 다짐
 
-> 박은비(Deputy PM)
+> 박은비(팀원)
 - SHP 포맷 학습을 통해 면적 형태의 공간 데이터 수집 및 가공 성공
 - 날씨/인구/대여 기록 등 서로 다른 시간 기준의 시계열 데이터를 통합하며 데이터 품질의 중요성 체감
 - 데이터 가공부터 AI 모델 구동까지의 전 과정 경험 및 주요 변수 영향력에 대한 직관 확보
