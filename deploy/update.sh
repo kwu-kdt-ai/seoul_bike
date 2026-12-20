@@ -28,11 +28,13 @@ if [ -n "$SITE_DOMAIN" ]; then
   $DOCKER network inspect seoul-bike-net >/dev/null 2>&1 || $DOCKER network create seoul-bike-net >/dev/null
   $DOCKER run -d --name seoul-bike --restart unless-stopped --network seoul-bike-net \
     --env-file .env -v seoul-bike-cache:/home/user/.cache seoul-bike
+  mkdir -p "$HOME/caddy-sites"   # 같은 VM을 쓰는 다른 서비스의 접속 설정 (없으면 비어 있음)
   # 인증서는 caddy-data 볼륨에 보관한다 (다시 배포해도 새로 발급받지 않도록).
   $DOCKER rm -f seoul-bike-caddy 2>/dev/null || true
   $DOCKER run -d --name seoul-bike-caddy --restart unless-stopped --network seoul-bike-net \
     -p 80:80 -p 443:443 -e SITE_DOMAIN="$SITE_DOMAIN" \
     -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+    -v "$HOME/caddy-sites:/etc/caddy/sites:ro" \
     -v caddy-data:/data -v caddy-config:/config caddy:2
 else
   $DOCKER rm -f seoul-bike-caddy 2>/dev/null || true
