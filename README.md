@@ -601,7 +601,7 @@ uvicorn main:app --reload
 
 ## 배포 환경 및 설정
 
-- **서버 환경**: Oracle Cloud 무료 VM + Docker — `master`에 병합되면 GitHub Actions(`.github/workflows/deploy-oracle.yml`)가 VM에서 `deploy/update.sh`를 실행해 다시 배포
+- **서버 환경**: Oracle Cloud 무료 VM + Docker — `main`에 병합되면 GitHub Actions(`.github/workflows/deploy-oracle.yml`)가 VM에서 `deploy/update.sh`를 실행해 다시 배포
 - **처음 설치**: VM에서 `deploy/setup_oracle.sh` 한 번 실행 (Docker 설치, VM 방화벽 80·443번 열기, 빌드·실행). Oracle 콘솔 VCN의 기본 보안 목록에도 TCP 80·443 수신 규칙(소스 `0.0.0.0/0`)이 있어야 밖에서 접속된다
 - **자동 배포 설정**: GitHub 저장소 Settings → Secrets and variables → Actions에 변수 `DEPLOY_HOST`(VM 공인 IP)와 시크릿 `DEPLOY_SSH_KEY`(VM SSH 개인 키)를 등록. `DEPLOY_HOST`가 없으면 자동 배포는 건너뛴다
 - **HTTPS**: `.env`에 `SITE_DOMAIN`(예: `168-110-15-196.sslip.io`)을 넣으면 Caddy(`deploy/Caddyfile`)가 인증서를 자동 발급·갱신해 HTTPS로 서비스하고, http 접속은 https로 넘긴다. 비워 두면 HTTP(80번)만 쓴다. 도메인을 바꾸면 카카오 개발자 콘솔의 Web 사이트 도메인에도 새 주소를 등록해야 지도가 뜬다

@@ -2,7 +2,7 @@
 
 > **`seoul_bike` 팀 프로젝트(5명)의 브랜치 · 커밋 · PR · 배포 규칙 · 처음 작업을 시작하기 전에 한 번 읽기**
 
-* **배포 브랜치**: `master` — 병합되면 Oracle VM에 자동 배포
+* **배포 브랜치**: `main` — 병합되면 Oracle VM에 자동 배포
 * **개발 통합 브랜치**: `develop` — 일반 작업 PR 대상
 * **PR 템플릿**: [`.github/pull_request_template.md`](.github/pull_request_template.md)
 * **관련 문서**: [README](README.md)
@@ -23,7 +23,7 @@
 flowchart LR
     W["<b>feature/* · fix/*<br/>docs/* · refactor/*</b><br/><small>개인 작업 브랜치</small>"]
     D["<b>develop</b><br/><small>개발 통합 브랜치<br/>(GitHub 기본 브랜치)</small>"]
-    M["<b>master</b><br/><small>배포 브랜치</small>"]
+    M["<b>main</b><br/><small>배포 브랜치</small>"]
     VM["<b>Oracle VM</b><br/><small>자동 배포</small>"]
     W -- PR --> D -- "PR (릴리스)" --> M --> VM
     classDef mint fill:#e7f4ec,stroke:#529e6c,stroke-width:1.5px,color:#1e293b
@@ -38,17 +38,17 @@ flowchart LR
 
 | 브랜치 | 용도 | 어디서 만들기 | 어디로 PR |
 |---|---|---|---|
-| `master` | 실제 서비스 배포본. **병합되면 Oracle VM에 바로 배포됨** | — | — |
-| `develop` | 기능을 모아 통합·테스트하는 곳 | — | `master` (릴리스할 때) |
+| `main` | 실제 서비스 배포본. **병합되면 Oracle VM에 바로 배포됨** | — | — |
+| `develop` | 기능을 모아 통합·테스트하는 곳 | — | `main` (릴리스할 때) |
 | `feature/<기능>` | 새 기능 개발 | `develop` | `develop` |
 | `fix/<버그>` | 버그 수정 | `develop` | `develop` |
 | `docs/<문서>` | README 등 문서만 수정 | `develop` | `develop` |
 | `refactor/<대상>` | 동작 변화 없는 코드 정리 | `develop` | `develop` |
-| `hotfix/<버그>` | 배포 중 긴급 버그 수정 | `master` | `master` → 이후 `develop`에도 반영 |
+| `hotfix/<버그>` | 배포 중 긴급 버그 수정 | `main` | `main` → 이후 `develop`에도 반영 |
 
 ## 2️⃣ 브랜치 규칙
 
-- `master`, `develop`에는 **직접 push하지 않습니다.** 모든 변경은 PR로 들어갑니다.
+- `main`, `develop`에는 **직접 push하지 않습니다.** 모든 변경은 PR로 들어갑니다.
 - 브랜치 이름은 **영어 소문자 + 하이픈(`-`)** 으로 짓습니다.
 - 한 브랜치에는 **한 가지 작업**만 담습니다. 작업이 끝나 병합되면 브랜치는 삭제합니다.
 
@@ -145,10 +145,10 @@ chore: 배포용 requirements 분리
 
 | 항목 | 규칙 |
 |---|---|
-| 대상 브랜치(base) | 꼭 확인 · 일반 작업은 `develop`, 릴리스·hotfix만 `master` |
+| 대상 브랜치(base) | 꼭 확인 · 일반 작업은 `develop`, 릴리스·hotfix만 `main` |
 | 제목 | 타입 없이 요약만 · 예: `기사 페이지 수거 경로 지도 추가` |
 | 라벨 | 오른쪽 **Labels**에서 타입 라벨(`feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `data`) **하나** |
-| 릴리스 PR | `develop` → `master`는 `v1.1 릴리스` 제목에 `chore` 라벨 |
+| 릴리스 PR | `develop` → `main`은 `v1.1 릴리스` 제목에 `chore` 라벨 |
 | 본문 | 템플릿(자동으로 채워짐)에 맞춰 작성 |
 | 리뷰 | 리뷰어 **1명 이상** 지정 · 승인(Approve)을 받은 뒤 병합 |
 
@@ -162,7 +162,7 @@ chore: 배포용 requirements 분리
 | 방향 | 병합 방식 |
 |---|---|
 | `feature/*`, `fix/*` 등 → `develop` | **Squash and merge** (커밋 하나로 정리) |
-| `develop` → `master` | **Create a merge commit** |
+| `develop` → `main` | **Create a merge commit** |
 
 - 병합 후 작업 브랜치는 **Delete branch** 버튼으로 삭제합니다.
 - 충돌(conflict)이 나면 PR 작성자가 직접 해결합니다.
@@ -173,13 +173,13 @@ chore: 배포용 requirements 분리
 - 의견은 구체적으로: "이 부분 이상해요" 대신 "`routers/driver.py` 42행에서 None일 때 에러 날 것 같아요".
 
 ---
-# 배포 (`master`)
+# 배포 (`main`)
 
 | 항목 | 내용 |
 |---|---|
-| 자동 배포 | `master`에 병합되면 **GitHub Actions(`deploy-oracle.yml`)가 Oracle VM에 자동 배포** |
+| 자동 배포 | `main`에 병합되면 **GitHub Actions(`deploy-oracle.yml`)가 Oracle VM에 자동 배포** |
 | 소요 시간 | 약 3~4분 · 배포 중 30초 정도 접속이 끊길 수 있음 |
-| 배포 시점 | 팀장과 합의 후 `develop` → `master` PR로 진행 |
+| 배포 시점 | 팀장과 합의 후 `develop` → `main` PR로 진행 |
 | 배포 후 | 사이트 정상 동작 확인 · 문제가 있으면 `hotfix/*` 브랜치로 수정 |
 
 ---
@@ -187,7 +187,7 @@ chore: 배포용 requirements 분리
 
 | 금지 | 내용 |
 |---|---|
-| 직접 push · 강제 push | `master`/`develop`에 직접 push, `git push --force` |
+| 직접 push · 강제 push | `main`/`develop`에 직접 push, `git push --force` |
 | 비밀 정보 커밋 | 비밀번호·API 키·`.env` 파일 커밋 |
 | 대용량 파일 커밋 | 수백 MB짜리 데이터·모델 파일을 그대로 커밋 (필요하면 팀과 먼저 상의) |
 | 남의 브랜치 수정 | 다른 사람의 브랜치를 묻지 않고 수정·삭제 |
