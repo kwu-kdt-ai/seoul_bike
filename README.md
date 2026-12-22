@@ -9,6 +9,7 @@
 * **개발 기간**: 2026.07.06 \~ 2026.08.03
 * **프로젝트 관리**: [Notion](https://pitch-stocking-a41.notion.site/3288f1a411a480cea1bce63bf223a52c?source=copy_link)
 * **발표 자료(PDF · PPTX)**: [GitHub Releases](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.0)에서 다운로드
+* **버전**: [v1.0](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.0)은 팀 프로젝트 최종본, [v1.1](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.1)부터는 프로젝트 종료 후 진행한 고도화 버전
 
 ---
 # 프로젝트 개요
