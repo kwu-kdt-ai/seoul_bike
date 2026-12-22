@@ -567,6 +567,70 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 ![settings-3](./image/settings-3.png)
 ![header](./image/header.png)
 
+### 🌐 배포 서버 화면
+> 배포 서버(Oracle VM)에 실제로 로그인해서 찍은 화면이에요. 배포 DB에는 아직 지시서 · 고장 신고 · 대여 이력이 없어 해당 목록은 비어 있어요.
+
+<details>
+<summary>👤 일반 회원</summary>
+
+![user-guide](./image/live/user-guide.png)
+![user-dashboard-1](./image/live/user-dashboard-1.png)
+![user-dashboard-2](./image/live/user-dashboard-2.png)
+![user-rental-1](./image/live/user-rental-1.png)
+![settings-user](./image/live/settings-user.png)
+
+</details>
+
+<details>
+<summary>🚚 기사</summary>
+
+![driver-dashboard-1](./image/live/driver-dashboard-1.png)
+![driver-map-1](./image/live/driver-map-1.png)
+![settings-driver](./image/live/settings-driver.png)
+
+</details>
+
+<details>
+<summary>🧑‍💻 관리자</summary>
+
+![admin-dashboard-1](./image/live/admin-dashboard-1.png)
+![admin-dashboard-2](./image/live/admin-dashboard-2.png)
+![admin-dispatch-1](./image/live/admin-dispatch-1.png)
+![admin-dispatch-2](./image/live/admin-dispatch-2.png)
+![admin-dispatch-3](./image/live/admin-dispatch-3.png)
+![admin-report-1](./image/live/admin-report-1.png)
+![admin-analytics-1](./image/live/admin-analytics-1.png)
+![admin-analytics-2](./image/live/admin-analytics-2.png)
+![admin-analytics-3](./image/live/admin-analytics-3.png)
+![admin-analytics-4](./image/live/admin-analytics-4.png)
+![settings-admin](./image/live/settings-admin.png)
+
+</details>
+
+<details>
+<summary>🔰 로그인 · 회원가입</summary>
+
+![index-login-1](./image/live/index-login-1.png)
+![index-signup-1](./image/live/index-signup-1.png)
+
+</details>
+
+<details>
+<summary>📱 모바일</summary>
+
+<p>
+<img src="./image/live/mobile-login.png" width="200" />
+<img src="./image/live/mobile-user-dashboard.png" width="200" />
+<img src="./image/live/mobile-user-menu.png" width="200" />
+</p>
+<p>
+<img src="./image/live/mobile-driver-dashboard.png" width="200" />
+<img src="./image/live/mobile-driver-map.png" width="200" />
+<img src="./image/live/mobile-driver-menu.png" width="200" />
+</p>
+
+</details>
+
 ## 플로우 차트
 ![플로우 차트](./image/flowchart.png)
 
