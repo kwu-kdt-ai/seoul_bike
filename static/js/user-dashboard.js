@@ -55,12 +55,11 @@
     });
   }
 
-  // 대여(rent) 관점의 여유/보통/혼잡 - 백엔드 stock_level(고갈/부족/적정/과포화, 정원 대비
-  // 비율 기준 - serving/station_stock.py 참고)을 그대로 매핑한다. 이전 버전은 "과포화"(자전거가
-  // 가득 차 대여하기엔 오히려 최상인 상태)를 "고갈"과 똑같이 "혼잡"으로 묶어버리는
-  // 반대 방향 버그가 있었다 - 빌릴 자전거가 넘치는 대여소가 "혼잡"으로 뜨는 건 렌더 입장에서
-  // 말이 안 된다. 자전거 수가 아니라 대여 난이도 기준으로 재정렬한다.
-  var LEVEL_TO_RENT_STATUS = { '고갈': 'busy', '부족': 'mid', '적정': 'ok', '과포화': 'ok' };
+  // 대여(rent) 관점의 여유/보통/혼잡/가득 - 백엔드 stock_level(고갈/부족/적정/과포화, 정원 대비
+  // 비율 기준 - serving/station_stock.py 참고)을 그대로 매핑한다. "과포화"는 빌릴 자전거는 넘치지만
+  // 반납할 자리가 없는 상태라 "가득"으로 따로 보여 준다 (디자인 가이드의 네 가지 배지,
+  // serving/stock_forecast.py LEVEL_TO_DISPLAY와 같은 매핑).
+  var LEVEL_TO_RENT_STATUS = { '고갈': 'busy', '부족': 'mid', '적정': 'ok', '과포화': 'full' };
 
   function mapStation(s, origin) {
     var dist = (s.lat && s.lon) ? haversineM(origin.lat, origin.lon, s.lat, s.lon) : null;
@@ -104,13 +103,14 @@
     return kakao;
   }
 
-  var statusRank = { ok: 0, mid: 1, busy: 2 };
-  var statusLabel = { ok: "여유", mid: "보통", busy: "혼잡" };
+  // 여유순 정렬: 빌릴 자전거가 많은 순서 (가득 ⇒ 여유 ⇒ 보통 ⇒ 혼잡)
+  var statusRank = { full: 0, ok: 1, mid: 2, busy: 3 };
+  var statusLabel = { ok: "여유", mid: "보통", busy: "혼잡", full: "가득" };
 
   // ── 목록/지도 공통 상태값 ────────────────────────────────────────────────────────
   var tabButtons = document.querySelectorAll(".status-tabs button"); // 거리순 / 여유순 정렬 탭
   var currentSort = "distance";       // 현재 정렬 기준
-  var currentFilter = "all";          // 현재 혼잡도 필터(전체/여유/보통/혼잡)
+  var currentFilter = "all";          // 현재 혼잡도 필터(전체/여유/보통/혼잡/가득)
   var showFavoritesOnly = false;      // 즐겨찾기만 보기 토글 여부
   var currentSearchKeyword = "";      // 검색창 입력어
 

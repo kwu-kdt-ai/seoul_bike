@@ -6,9 +6,11 @@ station_stock(우리 앱이 실제로 관리하는 대여/반납 재고)는 여�
 그건 앱 자체의 대여/반납/배차 트랜잭션으로만 바뀌어야 한다. 실시간 API 총대수로 주기적으로
 덮어쓰면 방금 일어난 대여/반납이 되돌아가 버리므로, 이 스케줄러는 rt_* 로그 테이블만 계속
 쌓는다 (수요예측 서빙의 날씨 폴백, 헤더 날씨 위젯의 "오늘 vs 어제" 비교 등에 쓰인다).
+
+실시간 수집은 매시 0분, 30분에 돈다 (예전엔 서버 기동 시점부터 30분 간격이라 정시와 어긋났다).
+정시 스냅샷이 있어야 예측 기록(serving/stock_prediction_log.py)의 "정시 실제 대수"와 바로 비교된다.
 """
 import logging
-import os
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -36,20 +38,23 @@ def start_scheduler(
     """
     champion_models/target_encoding_cache는 main.py lifespan에서 로드된 것을 그대로
     넘겨받는다 (요청 없이 백그라운드에서 도는 배치라 FastAPI Depends를 못 쓴다).
-    둘 다 주어졌을 때만 모델 모니터링 backfill 잡을 등록한다.
+    둘 다 주어졌을 때만 모델 모니터링 backfill 잡과 예상 재고 예측 기록 잡을 등록한다.
     """
     global _scheduler
     if _scheduler is not None:
         return _scheduler
 
-    interval_minutes = int(os.getenv("RT_COLLECT_INTERVAL_MINUTES", "30"))
+    from serving.stock_prediction_log import run_stock_actual_fill, run_stock_prediction_log
+
     _scheduler = BackgroundScheduler(timezone="Asia/Seoul")
     _scheduler.add_job(
         _run_rt_collection,
-        "interval",
-        minutes=interval_minutes,
+        "cron",
+        minute="0,30",
         id="rt_collection",
-        next_run_time=datetime.now() + timedelta(seconds=60),  # 기동 직후 무거운 모델 로딩과 안 겹치게 살짝 지연
+        # 재시작으로 생긴 공백을 바로 메우려고 기동 직후 1회도 돌린다 (무거운 모델 로딩과 안 겹치게 살짝 지연).
+        # 이 1회는 정시와 어긋나지만, 이후로는 다시 매시 0분, 30분에 맞춰진다.
+        next_run_time=datetime.now() + timedelta(seconds=60),
         max_instances=1,
         coalesce=True,
         misfire_grace_time=300,
@@ -70,8 +75,31 @@ def start_scheduler(
             misfire_grace_time=3600,
         )
 
+        # 매시 5분: 0분 수집 직후의 스냅샷으로 다음 정시 예상 재고를 계산해 저장
+        _scheduler.add_job(
+            run_stock_prediction_log,
+            "cron",
+            args=[champion_models, target_encoding_cache],
+            minute=5,
+            id="stock_prediction_log",
+            max_instances=1,
+            coalesce=True,
+            misfire_grace_time=1200,  # 20분 넘게 밀리면 그 시간은 건너뛴다 (실제 값 채우기와 안 겹치게)
+        )
+
+    # 매시 20분: 지난 정시 예측 행에 실제 대수 채우기 (모델 없이도 돌 수 있음)
+    _scheduler.add_job(
+        run_stock_actual_fill,
+        "cron",
+        minute=20,
+        id="stock_actual_fill",
+        max_instances=1,
+        coalesce=True,
+        misfire_grace_time=1800,
+    )
+
     _scheduler.start()
-    logger.info("실시간 데이터 수집 스케줄러 시작 (%d분 간격)", interval_minutes)
+    logger.info("실시간 데이터 수집 스케줄러 시작 (매시 0분, 30분)")
     return _scheduler
 
 
