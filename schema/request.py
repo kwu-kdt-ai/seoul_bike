@@ -93,3 +93,26 @@ class DispatchBatchStatusUpdateRequest(BaseModel):
 
 class ReportStatusUpdateRequest(BaseModel):
     status: Literal["수리대기", "해결완료"]
+
+
+class SocialLoginRequest(BaseModel):
+    """앱 소셜 로그인: SDK에서 받은 ID 토큰 (nonce를 넣어 요청했다면 같이 보냄)"""
+    id_token: str
+    nonce: str | None = None
+
+
+class KakaoCodeRequest(BaseModel):
+    """웹 카카오 로그인: 리다이렉트로 받은 인가 코드와 그때 쓴 redirect_uri"""
+    code: str
+    redirect_uri: str
+
+
+class SocialLinkRequest(BaseModel):
+    """로그인된 계정에 소셜 계정 연결 (설정 화면, 기사 소셜 로그인 준비)"""
+    provider: Literal["google", "kakao"]
+    id_token: str
+    nonce: str | None = None
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str

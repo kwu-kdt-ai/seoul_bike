@@ -446,7 +446,7 @@ class Account(Base):
     __tablename__ = "account"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     login_id: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True, comment="로그인 아이디")
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False, comment="비밀번호 해시")
+    password_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, comment="비밀번호 해시 (소셜 로그인으로만 가입한 계정은 빈 값)")
     name: Mapped[str] = mapped_column(String(100), nullable=False, comment="이름")
     role: Mapped[str] = mapped_column(String(20), nullable=False, comment="admin|driver|user")
     district_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, comment="기사 전용, 1~4 (serving/district.py)")
@@ -457,6 +457,23 @@ class Account(Base):
 
     __table_args__ = (
         CheckConstraint("role IN ('admin', 'driver', 'user')", name="ck_account_role"),
+    )
+
+
+# 카카오, 구글 계정 연결 (한 계정에 방식별로 하나씩, 같은 소셜 계정은 한 계정에만)
+class SocialAccount(Base):
+    __tablename__ = "social_account"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    account_id: Mapped[int] = mapped_column(Integer, ForeignKey("account.id"), nullable=False, index=True)
+    provider: Mapped[str] = mapped_column(String(20), nullable=False, comment="google|kakao")
+    provider_sub: Mapped[str] = mapped_column(String(255), nullable=False, comment="ID 토큰의 sub (소셜 쪽 사용자 고유 번호)")
+    email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, comment="연결할 때 받은 이메일 (참고용)")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), comment="연결 일시")
+
+    __table_args__ = (
+        UniqueConstraint("provider", "provider_sub", name="uq_social_provider_sub"),
+        UniqueConstraint("account_id", "provider", name="uq_social_account_provider"),
+        CheckConstraint("provider IN ('google', 'kakao')", name="ck_social_provider"),
     )
 
 

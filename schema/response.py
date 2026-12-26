@@ -17,6 +17,7 @@ class PredictionResponse(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
+    refresh_token: str | None = None
     token_type: str = "bearer"
     user_id: int
     role: str
@@ -225,3 +226,9 @@ class StockForecastOut(BaseModel):
     predicted_bikes: int
     predicted_status: str
     computed_at: datetime
+
+
+class SocialLinkOut(BaseModel):
+    provider: str
+    email: str | None = None
+    created_at: datetime | None = None

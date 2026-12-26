@@ -1,5 +1,5 @@
 """
-서비스 계정/운영 테이블(account, station_stock, rental, report,
+서비스 계정/운영 테이블(account, social_account, station_stock, rental, report,
 dispatch, favorite_station, demand_prediction_forecast, stock_prediction_log) 생성 + station_stock 1회성 시딩.
 
 실행: python -m data.init_tables
@@ -10,13 +10,13 @@ from sqlalchemy.orm import Session
 from data.common_utils import init_db
 from database.db_connection import engine
 from models.models import (
-    Account, StationStock, Rental, Report, Dispatch, FavoriteStation,
+    Account, SocialAccount, StationStock, Rental, Report, Dispatch, FavoriteStation,
     DemandPredictionForecast, StockPredictionLog, StationLoc, RtBikeStatus,
 )
 from serving.bike_split import compute_general_ratio, split_general_sprout
 
 NEW_MODELS = [
-    Account, StationStock, Rental, Report, Dispatch, FavoriteStation, DemandPredictionForecast, StockPredictionLog,
+    Account, SocialAccount, StationStock, Rental, Report, Dispatch, FavoriteStation, DemandPredictionForecast, StockPredictionLog,
 ]
 
 _PLACEHOLDER_CAPACITY = 15  # rt_bike_status에 아직 값이 없는 대여소용 기본 거치대 수
