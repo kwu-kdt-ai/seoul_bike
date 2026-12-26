@@ -29,3 +29,6 @@ models_pkl/
 *.sql
 
 *.db
+# 고장 사진 판별 모델 학습 사진과 결과 (사진은 공유 드라이브에 보관)
+ml/fault/data/
+ml/fault/runs/

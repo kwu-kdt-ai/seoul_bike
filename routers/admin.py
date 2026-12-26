@@ -171,6 +171,11 @@ def list_reports(
             reported_at=r.reported_at,
             dispatch_status=order.status if order else None,
             driver_name=driver_names.get(order.driver_id) if order and order.driver_id else None,
+            photo_url=r.photo_url,
+            ai_label=r.ai_label,
+            ai_confidence=r.ai_confidence,
+            final_label=r.final_label,
+            label_source=r.label_source,
         ))
     return result
 

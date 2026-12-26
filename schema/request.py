@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from serving.fault_label import FAULT_CODES
+
 
 class LoginRequest(BaseModel):
     login_id: str
@@ -62,6 +64,15 @@ class ReportCreateRequest(BaseModel):
     bike_id: str
     station_id: str
     issue: str
+    # 사용자가 고른 고장 칩 (serving/fault_label.py 코드, "잘 모르겠어요"면 비움)
+    fault_label: str | None = None
+
+    @field_validator("fault_label")
+    @classmethod
+    def _check_fault_label(cls, v: str | None) -> str | None:
+        if v is not None and v not in FAULT_CODES:
+            raise ValueError(f"fault_label은 {', '.join(FAULT_CODES)} 중 하나여야 합니다.")
+        return v
 
 
 class FavoriteCreateRequest(BaseModel):
