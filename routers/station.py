@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -16,23 +17,28 @@ from schema.request import (
 )
 from schema.response import (
     DistrictOut,
+    StockForecastOut,
     FavoriteOut,
     PublicSummaryOut,
     RentalOut,
     StationDetailOut,
     StationOut,
 )
+from serving.deps import get_champion_models, get_target_encoding_cache
 from serving.district import DISTRICTS, district_id as district_name_to_id, district_name
 from serving.mapping import haversine_km, project_latlon_to_canvas
 from serving.rt_flow import estimated_rentals
 from serving.station_lookup import get_station_names, resolve_neighborhood
 from serving.station_stock import classify_stock_level, hourly_net_outflow_by_station
+from serving.stock_forecast import forecast_stations, station_exists
 
 router = APIRouter(prefix="/station", tags=["station"])
 
 _KST = ZoneInfo("Asia/Seoul")
 
 _CARBON_KG_PER_KM = 0.21  # 승용차 대비 km당 평균 CO2 절감량 근사치
+
+_FORECAST_MAX_IDS = 20  # /station/forecast 한 번에 받는 대여소 수 (예측 한 곳당 모델 네 개 호출)
 
 
 def _station_out(
@@ -135,6 +141,43 @@ def get_station(
     # neighborhood_name은 이제 address_1에서 뽑아낸 값이라(serving/station_lookup.extract_neighborhood)
     # 다시 이어붙이면 중복된다 - address_1 자체가 이미 완전한 주소.
     return StationDetailOut(**base.model_dump(), address=station.address_1)
+
+
+@router.get("/stations/{station_id}/forecast", response_model=StockForecastOut)
+def get_station_forecast(
+    station_id: str,
+    session: Session = Depends(get_session),
+    models: dict = Depends(get_champion_models),
+    encoding_cache=Depends(get_target_encoding_cache),
+    _user: Account = Depends(get_current_user),
+) -> StockForecastOut:
+    """대여소 상세 시트의 "1시간 뒤 예상 재고". 다음 정시 기준.
+    예측에 실패하면 503 - 화면은 지금 대수만 보여 주는 빈 상태로 처리한다."""
+    if not station_exists(session, station_id):
+        raise HTTPException(404, f"Unknown station_id: {station_id}")
+    results, failures = forecast_stations(session, [station_id], models, encoding_cache)
+    if station_id not in results:
+        raise HTTPException(503, failures.get(station_id, "예상 재고를 계산하지 못했습니다"))
+    return StockForecastOut(**asdict(results[station_id]))
+
+
+@router.get("/forecast", response_model=list[StockForecastOut])
+def list_station_forecasts(
+    ids: str,
+    session: Session = Depends(get_session),
+    models: dict = Depends(get_champion_models),
+    encoding_cache=Depends(get_target_encoding_cache),
+    _user: Account = Depends(get_current_user),
+) -> list[StockForecastOut]:
+    """여러 대여소의 다음 정시 예상 재고 (이용 중 화면의 가까운 반납 대여소, 챗봇 카드용).
+    ids는 쉼표로 구분, 최대 20곳. 계산에 실패한 대여소는 결과에서 빠진다 (요청 순서 유지)."""
+    station_ids = list(dict.fromkeys(i.strip() for i in ids.split(",") if i.strip()))
+    if not station_ids:
+        raise HTTPException(400, "ids에 대여소를 하나 이상 넣어 주세요.")
+    if len(station_ids) > _FORECAST_MAX_IDS:
+        raise HTTPException(400, f"한 번에 최대 {_FORECAST_MAX_IDS}곳까지 조회할 수 있습니다.")
+    results, _failures = forecast_stations(session, station_ids, models, encoding_cache)
+    return [StockForecastOut(**asdict(results[sid])) for sid in station_ids if sid in results]
 
 
 @router.get("/districts", response_model=list[DistrictOut])

@@ -206,3 +206,22 @@ class DistrictRankingPointOut(BaseModel):
     district_id: int
     district_name: str
     value: int
+
+
+class StockForecastOut(BaseModel):
+    """대여소 다음 정시 예상 재고 (serving/stock_forecast.py).
+    상태 이름은 여유/보통/혼잡/가득 네 가지. basis가 app이면 rt 스냅샷이 없어
+    station_stock(앱 재고)로 대신 계산한 값이다."""
+
+    station_id: str
+    basis: str
+    current_bikes: int
+    capacity: int
+    current_status: str
+    current_snapshot_at: datetime
+    target_datetime: datetime
+    predicted_rent: int
+    predicted_return: int
+    predicted_bikes: int
+    predicted_status: str
+    computed_at: datetime

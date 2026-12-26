@@ -27,7 +27,7 @@ _EARTH_RADIUS_KM = 6371.0
 # collect_rt_bike()는 한 번 실행될 때 대상 대여소 전체를 훑어 단일 커밋으로 적재한다 -
 # 같은 실행에서 나온 행들의 created_at은 실행 시각 근처(보통 몇 초~몇 분) 안에 몰려
 # 찍힌다. 이 폭으로 반올림하면 같은 수집 실행끼리는 한 버킷으로 묶이고, 스케줄러 주기
-# (30분, serving/scheduler.py RT_COLLECT_INTERVAL_MINUTES)보다 훨씬 좁아 서로 다른
+# (30분, serving/scheduler.py 매시 0분, 30분 크론)보다 훨씬 좁아 서로 다른
 # 실행이 섞일 위험은 없다.
 _FLOW_BUCKET_MINUTES = 5
 
@@ -39,7 +39,7 @@ _FLOW_BUCKET_MINUTES = 5
 # 고정해 계산량과 응답 시간을 이 범위 안으로 묶어둔다.
 FLOW_ESTIMATE_LOOKBACK = timedelta(days=3)
 
-# 스케줄러 기본 수집 주기(30분, serving/scheduler.py RT_COLLECT_INTERVAL_MINUTES)의
+# 스케줄러 기본 수집 주기(30분, serving/scheduler.py 매시 0분, 30분 크론)의
 # 1.5배. 서버 재시작 등으로 수집 공백이 생기면 그 사이 누적된 변화량이 통째로 한
 # 시간 버킷에 잡혀 스파이크가 생긴다 - 이 폭 밖의 간격은 신뢰할 수 없는 구간으로 보고
 # 건너뛴다(과대집계보다 과소집계가 안전하다는 판단).

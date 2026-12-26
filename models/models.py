@@ -545,3 +545,21 @@ class FavoriteStation(Base):
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey("account.id"), nullable=False, index=True)
     station_id: Mapped[str] = mapped_column(String(50), ForeignKey("station_loc.station_id"), nullable=False)
     __table_args__ = (UniqueConstraint("user_id", "station_id", name="uq_favorite_user_station"),)
+
+# 대여소별 "다음 정시 예상 재고" 예측과 실제 값 기록 (serving/stock_prediction_log.py 배치)
+# demand_prediction_forecast(자치구 대여량 비교)와 별개로, 대여소 재고 단위 예측 오차를 쌓는다.
+class StockPredictionLog(Base):
+    __tablename__ = "stock_prediction_log"
+    station_id: Mapped[str] = mapped_column(String(50), primary_key=True, comment="대여소 ID")
+    target_hour: Mapped[datetime] = mapped_column(DateTime, primary_key=True, index=True, comment="예측 대상 정시 (KST)")
+    predicted_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, comment="예측한 시각 (KST)")
+    basis: Mapped[str] = mapped_column(String(10), nullable=False, comment="재고 기준 rt|app")
+    current_bikes: Mapped[int] = mapped_column(Integer, nullable=False, comment="예측 시점 대수")
+    capacity: Mapped[int] = mapped_column(Integer, nullable=False, comment="거치대 수")
+    predicted_rent: Mapped[int] = mapped_column(Integer, nullable=False, comment="남은 구간 예측 대여 (일반+새싹)")
+    predicted_return: Mapped[int] = mapped_column(Integer, nullable=False, comment="남은 구간 예측 반납 (일반+새싹)")
+    predicted_bikes: Mapped[int] = mapped_column(Integer, nullable=False, comment="예상 대수")
+    predicted_status: Mapped[str] = mapped_column(String(10), nullable=False, comment="예상 상태 여유|보통|혼잡|가득")
+    actual_bikes: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, comment="정시에 가장 가까운 실제 대수")
+    actual_status: Mapped[Optional[str]] = mapped_column(String(10), nullable=True, comment="실제 상태")
+    actual_snapshot_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True, comment="실제 값으로 쓴 스냅샷 시각 (KST)")
