@@ -1,13 +1,15 @@
-# 🚲 서울시 따릉이 데이터 분석 및 대여소 배치 예측 웹사이트
+# 🚲 서울시 따릉이 데이터 분석 및 대여소 배치 예측 웹 서비스
 
 ![main-visual](./static/img/main-visual.png)
 
-> **서울시 공공자전거 따릉이의 수요 예측 및 관리자·기사·일반 회원 맞춤형 대시보드와 재배치 최적화 운영 지원 서비스**
+> **서울시 공공자전거 따릉이의 수요 예측 및 관리자 · 기사 · 일반 회원 맞춤형 대시보드와 재배치 최적화 운영 지원 서비스**
 
-* **배포 주소**: [https://168-110-15-196.sslip.io](https://168-110-15-196.sslip.io)
-* **API 문서(Swagger)**: [https://168-110-15-196.sslip.io/docs](https://168-110-15-196.sslip.io/docs)
-* **Notion**: https://app.notion.com/p/3288f1a411a480cea1bce63bf223a52c?source=copy_link
+* **배포 주소**: [https://seoul-bike.168-110-15-196.sslip.io](https://seoul-bike.168-110-15-196.sslip.io)
+* **API 문서(Swagger)**: [https://seoul-bike.168-110-15-196.sslip.io/docs](https://seoul-bike.168-110-15-196.sslip.io/docs)
+* **개발 기간**: 2026.07.06 \~ 2026.08.03
+* **프로젝트 관리**: [Notion](https://pitch-stocking-a41.notion.site/3288f1a411a480cea1bce63bf223a52c?source=copy_link)
 * **발표 자료(PDF · PPTX)**: [GitHub Releases](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.0)에서 다운로드
+* **버전**: [v1.0](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.0)은 팀 프로젝트 최종본, [v1.1](https://github.com/kwu-kdt-ai/seoul_bike/releases/tag/v1.1)부터는 프로젝트 종료 후 진행한 고도화 버전
 
 ---
 # 프로젝트 개요
@@ -81,19 +83,19 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 - Sankey, 콤보, 히트맵 등 데이터 시각화
 
 ### 🚩 공통 헤더
-- 날씨 요약 팝업 (현 시각 날씨와 1시간 전 날씨 비교)
+- 날씨 요약 팝업 (오늘 평균 날씨와 어제 평균 날씨 비교)
 - 실시간 맞춤 알림
 - 프로필, 설정, 로그아웃
 
 ## 3️⃣  팀원 및 역할
 
-| 이름 | 역할 | 담당 업무 | GitHub |
-|:---|:---|:---|:---|
-| **장수연** | PM | <ul><li>전체 총괄 및 일정 관리</li><li>GitHub 형상 관리</li><li>ORM 데이터베이스 설계</li><li>데이터 수집/전처리</li><li>ML 베이스라인 구축</li><li>하이퍼파라미터 튜닝</li><li>앙상블 모델링</li><li>백엔드 전체 구축(FastAPI)</li><li>Kakao Maps API 연동</li><li>ML 모델 서빙</li><li>UI/UX 디자인 및 구현</li><li>프론트엔드-백엔드 연동</li><li>전체 시스템 통합 및 배포</li></ul> | https://github.com/syeonris72 |
-| **박은비** | Deputy PM | <ul><li>PM 부재 시 팀 리딩 및 일정 관리 지원</li><li>인프라 데이터 수집/전처리</li><li>하천/공원 공간 데이터 전처리</li><li>인프라 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>UI/UX 디자인 및 구현</li><li>디버깅 및 사용성 개선 지원</li></ul> | https://github.com/eunbipark0223-max |
-| **전지혜** | 팀원 | <ul><li>인구 데이터 수집/전처리</li><li>인구 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>데이터 탐색 및 시각화</li><li>주요 변수 상관관계 분석</li><li>UI/UX 디자인 및 구현</li></ul> | https://github.com/jihye-jeon2 |
-| **김세호** | 팀원 | <ul><li>환경 데이터 수집/전처리</li><li>환경 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>앙상블 모델링 지원</li><li>UI/UX 디자인 및 구현</li></ul> | https://github.com/ccanna95168-hash |
-| **권덕윤** | 팀원 | <ul><li>인프라 데이터 수집</li><li>환경 데이터 수집/전처리</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>백엔드 구축(FastAPI) 보조</li><li>UI/UX 디자인 및 구현</li><li>디버깅 및 사용성 개선 지원</li></ul> | https://github.com/dukyoon13 |
+| 이름 | 역할 | 담당 업무 |
+|:---|:---|:---|
+| [**권덕윤**](https://github.com/dukyoon13) | 팀원 | <ul><li>인프라 데이터 수집</li><li>환경 데이터 수집/전처리</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>백엔드 구축(FastAPI) 보조</li><li>UI/UX 디자인 및 구현</li><li>디버깅 및 사용성 개선 지원</li></ul> |
+| [**김세호**](https://github.com/ccanna95168-hash) | 팀원 | <ul><li>환경 데이터 수집/전처리</li><li>환경 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>앙상블 모델링 지원</li><li>UI/UX 디자인 및 구현</li></ul> |
+| [**박은비**](https://github.com/eunbipark0223-max) | 팀원 | <ul><li>팀장 부재 시 팀 리딩 및 일정 관리 지원</li><li>인프라 데이터 수집/전처리</li><li>하천/공원 공간 데이터 전처리</li><li>인프라 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>하이퍼파라미터 튜닝</li><li>UI/UX 디자인 및 구현</li><li>디버깅 및 사용성 개선 지원</li></ul> |
+| [**장수연**](https://github.com/syeonris72) | 팀장 | <ul><li>전체 총괄 및 일정 관리</li><li>GitHub 형상 관리</li><li>ORM 데이터베이스 설계</li><li>데이터 수집/전처리</li><li>ML 베이스라인 구축</li><li>하이퍼파라미터 튜닝</li><li>앙상블 모델링</li><li>백엔드 전체 구축(FastAPI)</li><li>Kakao Maps API 연동</li><li>ML 모델 서빙</li><li>UI/UX 디자인 및 구현</li><li>프론트엔드-백엔드 연동</li><li>전체 시스템 통합 및 배포</li></ul> |
+| [**전지혜**](https://github.com/jihye-jeon2) | 팀원 | <ul><li>인구 데이터 수집/전처리</li><li>인구 데이터 통합</li><li>ML 베이스라인 구축 지원</li><li>피처 엔지니어링</li><li>데이터 탐색 및 시각화</li><li>주요 변수 상관관계 분석</li><li>UI/UX 디자인 및 구현</li></ul> |
 
 ## 4️⃣  기술 스택
 
@@ -116,14 +118,14 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 ### **데이터 수집 및 외부 API**
 - [서울 열린데이터광장](https://data.seoul.go.kr) — 대여소 정보, 대여이력, 실시간 자전거 현황, 인프라(공원/대학/지하철) 데이터
 - [기상청 API허브](https://apihub.kma.go.kr) — 기온, 미세먼지 (PM10) 등 기상 데이터
-- [공공데이터포털](https://www.data.go.kr) — 실시간 초단기예보, 대기오염 측정 데이터
+- [공공데이터포털](https://www.data.go.kr) — 실시간 초단기실황(기상), 대기오염 측정 데이터
 - BeautifulSoup4, requests — 크롤링 및 API 호출
 - holidays — 공휴일 피처
 
 ### **프론트엔드(Frontend)**
 
 - ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/Bootstrap_5.3.3-7952B3?style=flat-square&logo=bootstrap&logoColor=white) — UI 컴포넌트
+- ![Bootstrap](https://img.shields.io/badge/Bootstrap_5.3.3-7952B3?style=flat-square&logo=bootstrap&logoColor=white) — UI 컴포넌트
 - ![Pretendard](https://img.shields.io/badge/Pretendard-000000?style=flat-square) — 웹폰트
 - ![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white) — 데이터 시각화
 - ![Kakao Map API](https://img.shields.io/badge/Kakao_Map_API-FFCD00?style=flat-square) — 대여소/배차 지도 시각화
@@ -243,7 +245,7 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 | GET | `/analytics/weekly-demand` | 요일별 추정 대여량 |
 | GET | `/analytics/stock-distribution` | 과포화/고갈/부족/적정 대여소 분포 |
 | GET | `/analytics/today-summary` | 금일 대여량, 긴급 지시서 수, 과포화 대여소 수 요약 |
-| GET | `/analytics/weather-summary` | 헤더 날씨 팝업용 오늘 vs 1시간 전(전일) 날씨 비교 |
+| GET | `/analytics/weather-summary` | 헤더 날씨 팝업용 오늘 vs 어제 평균 기온 · 강수량 · 미세먼지 비교 |
 | GET | `/analytics/flow` | 대여소 간 이동 흐름 (Sankey 시각화용) |
 | GET | `/analytics/weather-index` | 시간대별 자전거 이용 적합도 지수(0~100) |
 | GET | `/analytics/feature-importance` | 챔피언 모델의 피처 중요도 (의미 그룹별 집계) |
@@ -262,7 +264,7 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 
 # 데이터 분석 및 머신러닝
 
-## ️1️⃣  전체 학습 파이프라인
+## 1️⃣  전체 학습 파이프라인
 
 ![ml_pipeline](./image/ml_pipeline.png)
 
@@ -468,7 +470,7 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 ### Supabase Storage
 
 - 앙상블 완료 후 생성되는 무거운 모델 파일(`.pkl`)과 중요도 시각화 이미지는 GitHub에 올릴 수 없으므로, AWS S3 호환 프로토콜을 지원하는 **Supabase Storage**에 분리 저장
-- 서버 실행 시 또는 학습 파이프라인 구동 시, Supabase에 저장된 최적 파라미터(`best_params.json`)와 모델 아티팩트를 `boto3`로 동적으로 Fetch(다운로드)하여 팀원 간 로컬 환경 불일치와 휴먼 에러 원천 차단
+- 학습 파이프라인은 MLflow 기록에 연결된 Supabase Storage에서 최적 파라미터(`best_params.json`)를, 서버는 실행 시 챔피언 모델 파일을 받아 사용 ⇒ 팀원 간 로컬 환경 불일치와 휴먼 에러 원천 차단
 
 > **기록 및 관리 항목 요약**
 
@@ -482,10 +484,10 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 
 | 팀원 | 역할 및 실험 내용                                                                 | 주요 발견 및 기여                                                                             |
 | :--- |:---------------------------------------------------------------------------|:---------------------------------------------------------------------------------------|
-| **장수연** | 베이스라인 전체 통합 및 LightGBM 하이퍼파라미터 튜닝, Supabase-S3 아키텍처 연동 | LightGBM 트리 구조/학습률 최적화로 단일 모델 최고 성능 달성 |
-| **박은비** | 베이스라인 지원 및 XGBoost 하이퍼파라미터 튜닝                           | XGBoost 최적 파라미터 탐색으로 Baseline 대비 오차 개선                                                 |
-| **김세호** | 베이스라인 지원 및 선형 회귀 계열 모델 하이퍼파라미터 튜닝                           | 선형 모델의 한계 분석                                                                           |
 | **권덕윤** | 베이스라인 지원 및 RandomForest 하이퍼파라미터 튜닝                            | `max_depth` 및 샘플 분할 조건 최적화                                                             |
+| **김세호** | 베이스라인 지원 및 선형 회귀 계열 모델 하이퍼파라미터 튜닝                           | 선형 모델의 한계 분석                                                                           |
+| **박은비** | 베이스라인 지원 및 XGBoost 하이퍼파라미터 튜닝                           | XGBoost 최적 파라미터 탐색으로 Baseline 대비 오차 개선                                                 |
+| **장수연** | 베이스라인 전체 통합 및 LightGBM 하이퍼파라미터 튜닝, Supabase-S3 아키텍처 연동 | LightGBM 트리 구조/학습률 최적화로 단일 모델 최고 성능 달성 |
 
 > **MLflow 실험 화면**
 
@@ -565,15 +567,80 @@ AI/ML 파이프라인은 MLflow 챔피언 모델을 통해 실시간·시간대�
 ![settings-3](./image/settings-3.png)
 ![header](./image/header.png)
 
+### 🌐 배포 서버 화면
+> 배포 서버(Oracle VM)에 실제로 로그인해서 찍은 화면이에요. 배포 DB에는 아직 지시서 · 고장 신고 · 대여 이력이 없어 해당 목록은 비어 있어요.
+
+<details>
+<summary>👤 일반 회원</summary>
+
+![user-guide](./image/live/user-guide.png)
+![user-dashboard-1](./image/live/user-dashboard-1.png)
+![user-dashboard-2](./image/live/user-dashboard-2.png)
+![user-rental-1](./image/live/user-rental-1.png)
+![settings-user](./image/live/settings-user.png)
+
+</details>
+
+<details>
+<summary>🚚 기사</summary>
+
+![driver-dashboard-1](./image/live/driver-dashboard-1.png)
+![driver-map-1](./image/live/driver-map-1.png)
+![settings-driver](./image/live/settings-driver.png)
+
+</details>
+
+<details>
+<summary>🧑‍💻 관리자</summary>
+
+![admin-dashboard-1](./image/live/admin-dashboard-1.png)
+![admin-dashboard-2](./image/live/admin-dashboard-2.png)
+![admin-dispatch-1](./image/live/admin-dispatch-1.png)
+![admin-dispatch-2](./image/live/admin-dispatch-2.png)
+![admin-dispatch-3](./image/live/admin-dispatch-3.png)
+![admin-report-1](./image/live/admin-report-1.png)
+![admin-analytics-1](./image/live/admin-analytics-1.png)
+![admin-analytics-2](./image/live/admin-analytics-2.png)
+![admin-analytics-3](./image/live/admin-analytics-3.png)
+![admin-analytics-4](./image/live/admin-analytics-4.png)
+![settings-admin](./image/live/settings-admin.png)
+
+</details>
+
+<details>
+<summary>🔰 로그인 · 회원가입</summary>
+
+![index-login-1](./image/live/index-login-1.png)
+![index-signup-1](./image/live/index-signup-1.png)
+
+</details>
+
+<details>
+<summary>📱 모바일</summary>
+
+<p>
+<img src="./image/live/mobile-login.png" width="200" />
+<img src="./image/live/mobile-user-dashboard.png" width="200" />
+<img src="./image/live/mobile-user-menu.png" width="200" />
+</p>
+<p>
+<img src="./image/live/mobile-driver-dashboard.png" width="200" />
+<img src="./image/live/mobile-driver-map.png" width="200" />
+<img src="./image/live/mobile-driver-menu.png" width="200" />
+</p>
+
+</details>
+
 ## 플로우 차트
 ![플로우 차트](./image/flowchart.png)
+
 ---
 
 ## 설치 및 실행
 
 ```bash
 # 저장소 복제
-git clone https://github.com/팀계정/seoul_bike.git
+git clone https://github.com/kwu-kdt-ai/seoul_bike.git
 cd seoul_bike
 
 # 가상환경 생성 및 활성화
@@ -584,8 +651,9 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt   # 서버만 돌릴 거면 requirements.txt
 
 # 환경변수 설정 (.env 파일 생성)
-# DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
-# JWT_SECRET_KEY, SUPABASE_URL, SUPABASE_KEY 등
+# DB: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME (클라우드 DB는 DB_SSL=true)
+# 로그인: SECRET_KEY / 지도: KAKAO_JAVASCRIPT_API_KEY
+# 실시간 수집: ASOS_WEATHER_KEY, AIR_KOREA_KEY, RT_BIKE_STATUS_KEY, WEATHER_HUB_KEY
 
 # 서버 실행
 uvicorn main:app --reload
@@ -600,10 +668,11 @@ uvicorn main:app --reload
 
 ## 배포 환경 및 설정
 
-- **서버 환경**: Oracle Cloud 무료 VM + Docker — `master`에 병합되면 GitHub Actions(`.github/workflows/deploy-oracle.yml`)가 VM에서 `deploy/update.sh`를 실행해 다시 배포
+- **서버 환경**: Oracle Cloud 무료 VM + Docker — `main`에 병합되면 GitHub Actions(`.github/workflows/deploy-oracle.yml`)가 VM에서 `deploy/update.sh`를 실행해 다시 배포
 - **처음 설치**: VM에서 `deploy/setup_oracle.sh` 한 번 실행 (Docker 설치, VM 방화벽 80·443번 열기, 빌드·실행). Oracle 콘솔 VCN의 기본 보안 목록에도 TCP 80·443 수신 규칙(소스 `0.0.0.0/0`)이 있어야 밖에서 접속된다
 - **자동 배포 설정**: GitHub 저장소 Settings → Secrets and variables → Actions에 변수 `DEPLOY_HOST`(VM 공인 IP)와 시크릿 `DEPLOY_SSH_KEY`(VM SSH 개인 키)를 등록. `DEPLOY_HOST`가 없으면 자동 배포는 건너뛴다
-- **HTTPS**: `.env`에 `SITE_DOMAIN`(예: `168-110-15-196.sslip.io`)을 넣으면 Caddy(`deploy/Caddyfile`)가 인증서를 자동 발급·갱신해 HTTPS로 서비스하고, http 접속은 https로 넘긴다. 비워 두면 HTTP(80번)만 쓴다. 도메인을 바꾸면 카카오 개발자 콘솔의 Web 사이트 도메인에도 새 주소를 등록해야 지도가 뜬다
+- **HTTPS**: `.env`에 `SITE_DOMAIN`(예: `seoul-bike.168-110-15-196.sslip.io`)을 넣으면 Caddy(`deploy/Caddyfile`)가 인증서를 자동 발급·갱신해 HTTPS로 서비스하고, http 접속은 https로 넘긴다. 비워 두면 HTTP(80번)만 쓴다. 도메인을 바꾸면 카카오 개발자 콘솔의 Web 사이트 도메인에도 새 주소를 등록해야 지도가 뜬다
+- **VM 공동 사용**: 같은 VM에서 졸음 가드([sleep_detector](https://github.com/kwu-kdt-ai/sleep_detector)) 서버도 함께 돈다. Caddy가 VM의 `~/caddy-sites/*.caddy`를 함께 읽어 졸음 가드 주소와 따릉이 예전 주소(`168-110-15-196.sslip.io` → 새 주소)를 처리한다
 - **계정**: 회원가입은 일반 회원(`user`)만 가능하다. 관리자·기사 계정은 일반 회원으로 가입한 뒤 DB의 `account` 테이블에서 `role`을 `admin`/`driver`로 바꾸고, 기사는 `district_id`(1 마포구, 2 강서구, 3 송파구, 4 영등포구)도 지정한다
 - **환경 변수**: VM의 `~/seoul_bike/.env`에 등록 (클라우드 DB는 `DB_SSL=true` 추가)
 - **데이터베이스**: TiDB Cloud 무료 플랜 (MySQL 호환, 코드는 그대로 PyMySQL로 연결) — 로컬 개발은 MySQL도 가능
@@ -636,19 +705,30 @@ uvicorn main:app --reload
 
 ### 프로젝트 회고
 
-> 장수연(PM)
-- 데이터 분석 및 모델링 과정에서 팀원 지도 및 공백 인원의 역할까지 병행하며 프로젝트 총괄 완수 
-- 관리자 페이지의 실시간 데이터 연동 과정에서 발생한 예상치 못한 난제를 끝까지 파고들어 해결하며 핵심 기능 구현 성공 
-- 파편화된 팀원들의 미완성 작업 및 코드를 직접 수정 및 병합하여 단일 파이프라인으로 통합하고, GitHub 및 Notion 기반의 프로젝트 전담 문서화 완수 
-- 방대한 데이터와 과도한 목표 설정에 따른 일정 지연 및 인력 관리의 어려움 ⇒ PM으로서의 막중한 책임감과 체계적인 리소스 관리의 중요성을 깨닫고 실무 리더십 체득 
-- 이번 프로젝트에서 축소되었던 분석 범위(자치구) 확대, 다인용 이용권 지원, 하이퍼파라미터 튜닝 실험 다양화 등 향후 서비스의 기능적 확장 및 성능 고도화 다짐
+> 권덕윤
+- 다범주 변수(대여소 ID 등)에 타겟 인코딩을 적용해 AI 예측 성능을 높이고, 모델-API 연동 구현 지원 성공
+- 잦은 UI 요구사항 변경에 맞춰 복잡한 다계층 계정 권한(RBAC) 로직을 동시에 수정 및 동기화 작업 완수
+- 풀스택-AI 간의 유기적인 시스템 연관성을 체득하고, 역할별 데이터 접근 권한(Data Visibility)을 고려해 화면을 설계하는 실무 시각 체득
+- 타 파트와의 연동 지점(Interface) 및 코드 의존성을 선제적으로 파악하여, 예기치 않은 시스템 충돌을 막고 협업 효율 극대화 다짐
 
-> 박은비(Deputy PM)
+> 김세호
+- 데이터 파이프라인(수집/정제/DB 연동) 작업의 난이도 과소평가 및 잠재 변수 대비 부족으로 초기 슬럼프 경험
+- 팀에 대한 책임감으로 위기 극복, 타인 의존 없이 공식 문서를 활용한 주도적인 디버깅으로 기능 구현 완수
+- 데이터 처리 단계의 세밀한 분할(수집-정제-적재)과 잠재 오류 사전 학습을 통해 심리적 압박을 줄이고 체계적인 디버깅 환경 구축
+
+> 박은비
 - SHP 포맷 학습을 통해 면적 형태의 공간 데이터 수집 및 가공 성공
 - 날씨/인구/대여 기록 등 서로 다른 시간 기준의 시계열 데이터를 통합하며 데이터 품질의 중요성 체감
 - 데이터 가공부터 AI 모델 구동까지의 전 과정 경험 및 주요 변수 영향력에 대한 직관 확보
 - 일반 웹 기능 구현으로 인해 관리자용 ｢데이터 분석｣ 대시보드 고도화 미흡
 ⇒ 향후 프로젝트 시 부가 기능보다 서비스 핵심 가치 구현에 리소스를 최우선으로 투입하는 기준 확립
+
+> 장수연(팀장)
+- 데이터 분석 및 모델링 과정에서 팀원 지도 및 공백 인원의 역할까지 병행하며 프로젝트 총괄 완수 
+- 관리자 페이지의 실시간 데이터 연동 과정에서 발생한 예상치 못한 난제를 끝까지 파고들어 해결하며 핵심 기능 구현 성공 
+- 파편화된 팀원들의 미완성 작업 및 코드를 직접 수정 및 병합하여 단일 파이프라인으로 통합하고, GitHub 및 Notion 기반의 프로젝트 전담 문서화 완수 
+- 방대한 데이터와 과도한 목표 설정에 따른 일정 지연 및 인력 관리의 어려움 ⇒ 팀장으로서의 막중한 책임감과 체계적인 리소스 관리의 중요성을 깨닫고 실무 리더십 체득 
+- 이번 프로젝트에서 축소되었던 분석 범위(자치구) 확대, 다인용 이용권 지원, 하이퍼파라미터 튜닝 실험 다양화 등 향후 서비스의 기능적 확장 및 성능 고도화 다짐
 
 > 전지혜
 - 파생변수 생성 및 앙상블 기법을 적용하여 모델 성능 향상, RMSLE 지표 기반의 객관적인 성과 개선 시각화 구현 
@@ -656,27 +736,20 @@ uvicorn main:app --reload
 - 시각화 자료의 정보 전달력을 보완하기 위해 분석 역량을 지속 강화 필요
 - 대용량 데이터 처리 및 환경 최적화 등 데이터 파이프라인 구축 역량 고도화 다짐
 
-> 김세호
-- 데이터 파이프라인(수집/정제/DB 연동) 작업의 난이도 과소평가 및 잠재 변수 대비 부족으로 초기 슬럼프 경험
-- 팀에 대한 책임감으로 위기 극복, 타인 의존 없이 공식 문서를 활용한 주도적인 디버깅으로 기능 구현 완수
-- 데이터 처리 단계의 세밀한 분할(수집-정제-적재)과 잠재 오류 사전 학습을 통해 심리적 압박을 줄이고 체계적인 디버깅 환경 구축
-
-> 권덕윤
-- 다범주 변수(대여소 ID 등)에 타겟 인코딩을 적용해 AI 예측 성능을 높이고, 모델-API 연동 구현 지원 성공
-- 잦은 UI 요구사항 변경에 맞춰 복잡한 다계층 계정 권한(RBAC) 로직을 동시에 수정 및 동기화 작업 완수
-- 풀스택-AI 간의 유기적인 시스템 연관성을 체득하고, 역할별 데이터 접근 권한(Data Visibility)을 고려해 화면을 설계하는 실무 시각 체득
-- 타 파트와의 연동 지점(Interface) 및 코드 의존성을 선제적으로 파악하여, 예기치 않은 시스템 충돌을 막고 협업 효율 극대화 다짐
-
 ---
 
 ## 프로젝트 구조
 
 ```text
 seoul_bike/
+├── .github/                    # PR 템플릿, GitHub Actions (PR 라벨 검사 · Oracle VM 자동 배포)
 ├── auth/                       # 인증 및 권한 처리 (deps, jwt 등)
 │   ├── __init__.py, deps.py, jwt.py, password.py
+├── data/                       # 데이터 수집 · DB 적재 스크립트 (순서는 collection_guide.txt)
 ├── database/                   # DB 연결 설정 및 ORM 로직
 │   ├── __init__.py, db_connection.py, orm.py
+├── deploy/                     # Oracle VM 배포 스크립트 및 Caddy(HTTPS) 설정
+├── image/                      # README 이미지
 ├── ml/                         # 머신러닝 학습 파이프라인 (Jupyter Notebook)
 │   ├── baseline.ipynb, ensemble.ipynb
 ├── models/                     # SQLAlchemy DB 테이블 모델
@@ -686,21 +759,24 @@ seoul_bike/
 ├── schema/                     # Pydantic 데이터 검증 스키마 (Request / Response)
 │   ├── __init__.py, request.py, response.py
 ├── serving/                    # ML 모델 로드, 피처 엔지니어링 및 실시간 추론 로직
-│   ├── analytics_utils.py, bike_split.py, constant.py, demand_prediction_forecast.py
-│   ├── deps.py, district.py, env.py, env_history.py, feature.py, feature_group.py
+│   ├── bike_split.py, constant.py, demand_prediction_forecast.py, deps.py
+│   ├── district.py, env.py, env_history.py, feature.py, feature_group.py
 │   ├── mapping.py, mlflow_model_load.py, mlflow_setup.py, rent_history.py
-│   └── scheduler.py, station_lookup.py, station_stock.py, target_encoding.py
+│   ├── report_matching.py, rt_flow.py, scheduler.py, station_lookup.py
+│   └── station_stock.py, target_encoding.py
 ├── static/                     # 프론트엔드 정적 리소스 (바닐라 JS)
 │   ├── css/                    # 역할별 스타일시트 (admin, driver, user 등)
 │   ├── img/                    # 로고, 아이콘 및 메인 비주얼 이미지
 │   ├── js/                     # 클라이언트 로직, API 연동 및 지도(Kakao Map) 렌더링
 │   │   ├── api.js, kakao-map.js, admin-*.js, driver-*.js, user-*.js 등
 │   └── *.html                  # 역할별 대시보드 및 화면 (index, admin, driver, user 등)
+├── Dockerfile                  # 배포용 Docker 이미지
 ├── main.py                     # FastAPI 애플리케이션 진입점 (실행 파일)
 ├── requirements.txt            # 배포(서버 실행)용 패키지
 ├── requirements-dev.txt        # 분석·학습·데이터 수집용 패키지 (requirements.txt 포함)
 ├── .gitignore                  # Git 추적 제외 파일 목록
+├── CONTRIBUTING.md             # 팀 협업 규칙 (브랜치 · 커밋 · PR · 배포)
 └── README.md                   # 프로젝트 소개 문서
 ```
 
-> `.env` (보안 키), `models_pkl/` (대용량 모델 파일), `data/` (원본 데이터) 등은 보안 및 용량 문제로 GitHub에 업로드하지 않고 서버 및 클라우드(Supabase) 환경에서 개별 관리
+> `.env` (보안 키), `models_pkl/` (대용량 모델 파일), `data/` 안의 원본 CSV · SHP 파일 등은 보안 및 용량 문제로 GitHub에 업로드하지 않고 서버 및 클라우드(Supabase) 환경에서 개별 관리

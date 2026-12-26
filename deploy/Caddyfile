@@ -6,6 +6,9 @@
 	reverse_proxy seoul-bike:7860
 }
 
+# 같은 VM을 쓰는 다른 서비스(졸음 가드 등)의 접속 설정. VM의 ~/caddy-sites 폴더에 그 서비스가 직접 넣는다.
+import /etc/caddy/sites/*.caddy
+
 # IP 주소 등 다른 주소로 들어온 http 요청도 https 도메인으로 보낸다.
 http:// {
 	redir https://{$SITE_DOMAIN}{uri} permanent

@@ -31,7 +31,7 @@ for port in 80 443; do
   fi
 done
 
-[ -d "$APP_DIR/.git" ] || git clone -b master "$REPO_URL" "$APP_DIR"
+[ -d "$APP_DIR/.git" ] || git clone -b main "$REPO_URL" "$APP_DIR"
 
 if [ ! -f "$APP_DIR/.env" ]; then
   echo
