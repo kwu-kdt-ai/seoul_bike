@@ -20,6 +20,8 @@
   --mid-bg: #fff7ed;
   --busy: #ef4545;
   --busy-bg: #fef2f2;
+  --full: #1f2937;
+  --full-bg: #f3f4f6;
   --radius-lg: 22px;
   --radius-md: 14px;
   --radius-sm: 10px;
@@ -138,6 +140,7 @@ svg { display: block; }
 .map-pin.ok .dot { background: var(--ok); }
 .map-pin.mid .dot { background: var(--mid); }
 .map-pin.busy .dot { background: var(--busy); }
+.map-pin.full .dot { background: var(--full); }
 /* 대여소가 많을 땐 이름표가 서로 겹치므로 점만 보여주고, 이름/상세 정보는 탭(클릭)해서 여는 상세 팝업으로 확인 */
 /* (호버로 이름표를 띄우면 촘촘한 핀 사이를 드래그/클릭할 때 옆 핀까지 같이 반응해 "핀이 하나 더 뜨는" 것처럼 보이는 문제가 있어 제거함) */
 .map-pin .chip {
@@ -165,6 +168,7 @@ svg { display: block; }
 .kakao-map-pin.ok .dot { background: var(--ok); }
 .kakao-map-pin.mid .dot { background: var(--mid); }
 .kakao-map-pin.busy .dot { background: var(--busy); }
+.kakao-map-pin.full .dot { background: var(--full); }
 .kakao-map-pin .chip {
   display: none; font-size: 12px; font-weight: 700; background: #fff; padding: 5px 10px;
   border-radius: 999px; box-shadow: 0 2px 6px rgba(20,60,35,0.15); white-space: nowrap; pointer-events: none;
@@ -191,6 +195,7 @@ svg { display: block; }
 .filter-chip.ok i { background: var(--ok); }
 .filter-chip.mid i { background: var(--mid); }
 .filter-chip.busy i { background: var(--busy); }
+.filter-chip.full i { background: var(--full); }
 .filter-chip.active { border-color: var(--accent); background: #ecfdf5; color: var(--accent-dark); }
 @media (max-width: 899px) {
   /* 접힌 상태(캡슐 하나)와 펼친 상태(목록)가 항상 같은 폭을 갖도록 레이아웃을 하나로 통일하고,
@@ -259,6 +264,7 @@ svg { display: block; }
 .badge.ok { color: var(--ok); background: var(--ok-bg); }
 .badge.mid { color: var(--mid); background: var(--mid-bg); }
 .badge.busy { color: var(--busy); background: var(--busy-bg); }
+.badge.full { color: var(--full); background: var(--full-bg); }
 .status-list { display: flex; flex-direction: column; gap: 10px; }
 .status-empty { text-align: center; padding: 30px; color: var(--muted); font-size: 13.5px; }
 .status-row { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; transition: transform 0.15s; }
@@ -416,6 +422,7 @@ svg { display: block; }
 .sd-stat-item strong.ok { color: var(--ok); }
 .sd-stat-item strong.mid { color: var(--mid); }
 .sd-stat-item strong.busy { color: var(--busy); }
+.sd-stat-item strong.full { color: var(--full); }
 .sd-report-btn {
   border: none; border-radius: 10px; background: var(--busy-bg); color: var(--busy);
   font-size: 13.5px; font-weight: 700; padding: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
