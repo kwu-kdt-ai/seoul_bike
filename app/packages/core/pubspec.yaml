@@ -1,0 +1,33 @@
+name: seoulbike_core
+description: "서울 바이크 사용자 앱과 기사 앱이 함께 쓰는 디자인 토큰, API 클라이언트, 공통 컴포넌트"
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  dio: ^5.11.1
+  flutter_secure_storage: ^11.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # 디자인 가이드 7장: Pretendard 하나, 굵기 400 / 600 / 700 (SIL OFL, fonts/Pretendard-LICENSE.txt)
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: fonts/Pretendard-Regular.otf
+          weight: 400
+        - asset: fonts/Pretendard-SemiBold.otf
+          weight: 600
+        - asset: fonts/Pretendard-Bold.otf
+          weight: 700
