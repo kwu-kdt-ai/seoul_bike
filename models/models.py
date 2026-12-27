@@ -519,6 +519,12 @@ class Report(Base):
     issue: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="수리대기", comment="수리대기|해결완료")
     reported_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    # 고장 사진과 종류 판별 (이슈 #43, 종류 코드는 serving/fault_label.py)
+    photo_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True, comment="고장 사진 주소")
+    ai_label: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, comment="판별 모델이 고른 고장 종류 코드")
+    ai_confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True, comment="판별 확률 0~1")
+    final_label: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, comment="최종 고장 종류 코드")
+    label_source: Mapped[Optional[str]] = mapped_column(String(10), nullable=True, comment="최종 종류를 정한 쪽 ai|user|admin")
 
 
 class Dispatch(Base):

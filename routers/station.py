@@ -433,6 +433,9 @@ def create_report(
         station_id=req.station_id,
         reported_by=user.id,
         issue=req.issue,
+        # 사용자가 칩을 골랐으면 그대로 최종 종류로 (사진 판별 연결은 2주차 고장 신고 이슈에서)
+        final_label=req.fault_label,
+        label_source="user" if req.fault_label else None,
     )
     session.add(report)
     session.commit()

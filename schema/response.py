@@ -94,6 +94,11 @@ class ReportOut(BaseModel):
     reported_at: datetime
     dispatch_status: str | None
     driver_name: str | None
+    photo_url: str | None = None
+    ai_label: str | None = None
+    ai_confidence: float | None = None
+    final_label: str | None = None
+    label_source: str | None = None
 
 
 class DispatchOut(BaseModel):
