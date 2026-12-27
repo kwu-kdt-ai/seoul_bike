@@ -653,6 +653,7 @@ pip install -r requirements-dev.txt   # 서버만 돌릴 거면 requirements.txt
 # 환경변수 설정 (.env 파일 생성)
 # DB: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME (클라우드 DB는 DB_SSL=true)
 # 로그인: SECRET_KEY / 지도: KAKAO_JAVASCRIPT_API_KEY
+# 소셜 로그인(선택): GOOGLE_CLIENT_IDS, KAKAO_CLIENT_IDS, KAKAO_REST_API_KEY, KAKAO_CLIENT_SECRET / 재발급 토큰 수명: REFRESH_TOKEN_DAYS (기본 14)
 # 실시간 수집: ASOS_WEATHER_KEY, AIR_KOREA_KEY, RT_BIKE_STATUS_KEY, WEATHER_HUB_KEY
 
 # 서버 실행
