@@ -99,6 +99,8 @@ class SocialLoginRequest(BaseModel):
     """앱 소셜 로그인: SDK에서 받은 ID 토큰 (nonce를 넣어 요청했다면 같이 보냄)"""
     id_token: str
     nonce: str | None = None
+    # 기사 앱은 false: 연결 안 된 소셜 계정이면 새 일반 회원을 만들지 않고 404 (사번 로그인 후 연결 안내)
+    allow_signup: bool = True
 
 
 class KakaoCodeRequest(BaseModel):

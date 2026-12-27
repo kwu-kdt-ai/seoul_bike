@@ -129,7 +129,7 @@ def _new_social_login_id(session: Session, provider: str) -> str:
     raise HTTPException(500, "아이디를 만들지 못했습니다. 다시 시도해 주세요.")
 
 
-def _social_login(session: Session, identity: SocialIdentity) -> TokenResponse:
+def _social_login(session: Session, identity: SocialIdentity, allow_signup: bool = True) -> TokenResponse:
     link = session.execute(
         select(SocialAccount).where(
             SocialAccount.provider == identity.provider,
@@ -144,6 +144,9 @@ def _social_login(session: Session, identity: SocialIdentity) -> TokenResponse:
         if account.role == "admin":
             raise HTTPException(403, "관리자 계정은 소셜 로그인을 사용할 수 없습니다.")
         return _token_response(account)
+
+    if not allow_signup:
+        raise HTTPException(404, "이 소셜 계정에 연결된 계정이 없습니다. 사번으로 로그인한 뒤 설정에서 연결해 주세요.")
 
     # 처음 보는 소셜 계정 ⇒ 일반 회원 자동 가입 (같은 이메일의 기존 계정과 자동으로 합치지 않음)
     account = Account(
@@ -186,13 +189,13 @@ def _social_login_existing_only(session: Session, identity: SocialIdentity) -> T
 @router.post("/google", response_model=TokenResponse)
 def google_login(req: SocialLoginRequest, session: Session = Depends(get_session)) -> TokenResponse:
     """앱 구글 로그인: Google Sign-In에서 받은 ID 토큰 (aud는 웹 클라이언트 ID)"""
-    return _social_login(session, _verify("google", req.id_token, req.nonce))
+    return _social_login(session, _verify("google", req.id_token, req.nonce), req.allow_signup)
 
 
 @router.post("/kakao", response_model=TokenResponse)
 def kakao_login(req: SocialLoginRequest, session: Session = Depends(get_session)) -> TokenResponse:
     """앱 카카오 로그인: 카카오 SDK의 OpenID Connect ID 토큰"""
-    return _social_login(session, _verify("kakao", req.id_token, req.nonce))
+    return _social_login(session, _verify("kakao", req.id_token, req.nonce), req.allow_signup)
 
 
 @router.post("/kakao/code", response_model=TokenResponse)
