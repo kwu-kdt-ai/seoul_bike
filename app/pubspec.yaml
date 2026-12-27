@@ -1,0 +1,12 @@
+# 서울 바이크 앱 작업 공간 (Dart pub workspace)
+# 공통 패키지 하나와 앱 두 개를 한 번에 받기: app 폴더에서 flutter pub get
+name: seoulbike_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/core
+  - user_app
+  - driver_app
