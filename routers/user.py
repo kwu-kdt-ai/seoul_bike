@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from auth.deps import require_role
 from auth.password import hash_password, verify_password
 from database.db_connection import get_session
-from models.models import Account
+from models.models import Account, SocialAccount
 from schema.request import ChangeLoginIdRequest, ChangePasswordRequest
 from schema.response import AccountOut
 from serving.district import district_name
@@ -41,6 +41,8 @@ def change_password(
     session: Session = Depends(get_session),
     user: Account = Depends(require_role("admin", "driver", "user")),
 ) -> None:
+    if not user.password_hash:
+        raise HTTPException(400, "소셜 로그인으로 가입한 계정은 비밀번호가 없습니다.")
     if not verify_password(req.current_password, user.password_hash):
         raise HTTPException(400, "현재 비밀번호가 일치하지 않습니다.")
     user.password_hash = hash_password(req.new_password)
@@ -53,4 +55,6 @@ def withdraw(
     user: Account = Depends(require_role("user")),
 ) -> None:
     user.is_active = False
+    # 소셜 연결을 지워 두어야 같은 카카오, 구글 계정으로 다시 가입할 수 있음
+    session.execute(delete(SocialAccount).where(SocialAccount.account_id == user.id))
     session.commit()

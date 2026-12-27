@@ -17,6 +17,7 @@ class PredictionResponse(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
+    refresh_token: str | None = None
     token_type: str = "bearer"
     user_id: int
     role: str
@@ -93,6 +94,11 @@ class ReportOut(BaseModel):
     reported_at: datetime
     dispatch_status: str | None
     driver_name: str | None
+    photo_url: str | None = None
+    ai_label: str | None = None
+    ai_confidence: float | None = None
+    final_label: str | None = None
+    label_source: str | None = None
 
 
 class DispatchOut(BaseModel):
@@ -225,3 +231,9 @@ class StockForecastOut(BaseModel):
     predicted_bikes: int
     predicted_status: str
     computed_at: datetime
+
+
+class SocialLinkOut(BaseModel):
+    provider: str
+    email: str | None = None
+    created_at: datetime | None = None

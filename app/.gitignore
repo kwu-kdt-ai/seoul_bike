@@ -1,0 +1,6 @@
+# 작업 공간 공통 (각 앱 폴더의 .gitignore와 함께 적용)
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+*.iml
+.idea/
