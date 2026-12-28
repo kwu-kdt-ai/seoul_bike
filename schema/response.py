@@ -321,6 +321,17 @@ class ReportPhotoOut(BaseModel):
     candidates: list[FaultCandidateOut]
 
 
+class MessageOut(BaseModel):
+    message: str
+
+
+class PasswordResetStartOut(BaseModel):
+    """비밀번호 찾기 1단계 응답. 계정이 있든 없든 같은 모양 (가입 여부가 드러나지 않게)."""
+
+    message: str
+    reset_token: str  # 10분 유효, POST /auth/find-password/confirm에 그대로 보냄
+
+
 class SocialLinkOut(BaseModel):
     provider: str
     email: str | None = None
