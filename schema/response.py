@@ -101,6 +101,19 @@ class ReportOut(BaseModel):
     label_source: str | None = None
 
 
+class FaultReportBriefOut(BaseModel):
+    """고장 수거 지시서에 묶인 신고 하나 (기사 앱 카드의 사진과 고장 종류)."""
+
+    report_id: int
+    bike_id: str
+    issue: str
+    photo_url: str | None  # 1시간 동안 열리는 서명 주소
+    final_label: str | None
+    ai_label: str | None
+    ai_confidence: float | None
+    label_source: str | None
+
+
 class DispatchOut(BaseModel):
     id: int
     from_station_id: str
@@ -120,6 +133,7 @@ class DispatchOut(BaseModel):
     order_type: str
     report_id: int | None
     bike_ids: list[str] = []
+    fault_reports: list[FaultReportBriefOut] = []  # 고장 수거 지시서만
 
 
 class FavoriteOut(BaseModel):
@@ -231,6 +245,26 @@ class StockForecastOut(BaseModel):
     predicted_bikes: int
     predicted_status: str
     computed_at: datetime
+
+
+class FaultCandidateOut(BaseModel):
+    code: str
+    name: str
+    probability: float
+
+
+class ReportPhotoOut(BaseModel):
+    """사진 업로드와 AI 판별 결과 (serving/fault_classifier.py).
+    ai_status: ok(추천 칩 있음), low_confidence(확률이 낮아 추천 없음), unavailable(판별 못 함).
+    신고 접수 때 photo_token을 그대로 보내면 사진과 판별 결과가 함께 저장된다 (30분 안)."""
+
+    photo_token: str
+    photo_url: str | None
+    ai_status: str
+    ai_label: str | None
+    ai_label_name: str | None
+    ai_confidence: float | None
+    candidates: list[FaultCandidateOut]
 
 
 class SocialLinkOut(BaseModel):
