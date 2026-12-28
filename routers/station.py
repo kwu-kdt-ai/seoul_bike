@@ -2,7 +2,7 @@ from dataclasses import asdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -19,6 +19,7 @@ from schema.response import (
     DistrictOut,
     StockForecastOut,
     FavoriteOut,
+    NearbyStationOut,
     PublicSummaryOut,
     RentalOut,
     StationDetailOut,
@@ -27,10 +28,11 @@ from schema.response import (
 from serving.deps import get_champion_models, get_target_encoding_cache
 from serving.district import DISTRICTS, district_id as district_name_to_id, district_name
 from serving.mapping import haversine_km, project_latlon_to_canvas
+from serving.nearby import MODE_RETURN, MODES, StationPoint, empty_docks, nearest_points, pick_available
 from serving.rt_flow import estimated_rentals
 from serving.station_lookup import get_station_names, resolve_neighborhood
 from serving.station_stock import classify_stock_level, hourly_net_outflow_by_station
-from serving.stock_forecast import forecast_stations, station_exists
+from serving.stock_forecast import current_stocks, display_status, forecast_stations, now_kst, station_exists
 
 router = APIRouter(prefix="/station", tags=["station"])
 
@@ -39,6 +41,9 @@ _KST = ZoneInfo("Asia/Seoul")
 _CARBON_KG_PER_KM = 0.21  # 승용차 대비 km당 평균 CO2 절감량 근사치
 
 _FORECAST_MAX_IDS = 20  # /station/forecast 한 번에 받는 대여소 수 (예측 한 곳당 모델 네 개 호출)
+
+_NEARBY_MAX_LIMIT = 10  # /station/nearby 결과 수 상한 (결과마다 예측을 계산하므로)
+_NEARBY_POOL = 30  # 지금 대수를 확인할 가까운 후보 수 (빈 곳, 꽉 찬 곳을 건너뛰고도 limit을 채우도록)
 
 
 def _station_out(
@@ -178,6 +183,71 @@ def list_station_forecasts(
         raise HTTPException(400, f"한 번에 최대 {_FORECAST_MAX_IDS}곳까지 조회할 수 있습니다.")
     results, _failures = forecast_stations(session, station_ids, models, encoding_cache)
     return [StockForecastOut(**asdict(results[sid])) for sid in station_ids if sid in results]
+
+
+@router.get("/nearby", response_model=list[NearbyStationOut])
+def nearby_stations(
+    lat: float = Query(..., ge=-90, le=90),
+    lon: float = Query(..., ge=-180, le=180),
+    mode: str = MODE_RETURN,
+    limit: int = Query(5, ge=1, le=_NEARBY_MAX_LIMIT),
+    radius_m: int = Query(3000, ge=100, le=10_000),
+    session: Session = Depends(get_session),
+    models: dict = Depends(get_champion_models),
+    encoding_cache=Depends(get_target_encoding_cache),
+    _user: Account = Depends(get_current_user),
+) -> list[NearbyStationOut]:
+    """지금 위치에서 가까운 대여소를 거리순으로 (이용 중 화면, 챗봇 에이전트 도구).
+    mode=return은 빈 거치대가 있는 곳, mode=rent는 자전거가 있는 곳만.
+    1시간 뒤 예상은 상세 시트와 같은 계산이며, 실패한 대여소는 예상 칸만 비운다."""
+    if mode not in MODES:
+        raise HTTPException(400, "mode는 rent 또는 return만 쓸 수 있습니다.")
+
+    rows = session.execute(
+        select(StationLoc.station_id, StationLoc.lat, StationLoc.lon).where(
+            StationLoc.lat.is_not(None), StationLoc.lon.is_not(None)
+        )
+    ).all()
+    points = [StationPoint(sid, float(la), float(lo)) for sid, la, lo in rows]
+    candidates = nearest_points(points, lat, lon, _NEARBY_POOL, radius_m)
+    if not candidates:
+        return []
+
+    now = now_kst()
+    currents = current_stocks(session, [p.station_id for p, _ in candidates], now)
+    picks = pick_available(
+        candidates, {sid: (c.bikes, c.capacity) for sid, c in currents.items()}, mode, limit
+    )
+    if not picks:
+        return []
+
+    pick_ids = [p.station_id for p in picks]
+    forecasts, _failures = forecast_stations(session, pick_ids, models, encoding_cache, now=now)
+    names = get_station_names(session, pick_ids)
+    point_by_id = {p.station_id: p for p, _ in candidates}
+
+    result = []
+    for pick in picks:
+        current = currents[pick.station_id]
+        fc = forecasts.get(pick.station_id)
+        point = point_by_id[pick.station_id]
+        result.append(NearbyStationOut(
+            station_id=pick.station_id,
+            name=names.get(pick.station_id),
+            lat=point.lat,
+            lon=point.lon,
+            distance_m=pick.distance_m,
+            basis=current.basis,
+            current_bikes=pick.bikes,
+            capacity=pick.capacity,
+            empty_docks=pick.empty_docks,
+            current_status=display_status(pick.bikes, pick.capacity),
+            target_datetime=fc.target_datetime if fc else None,
+            predicted_bikes=fc.predicted_bikes if fc else None,
+            predicted_empty_docks=empty_docks(fc.predicted_bikes, fc.capacity) if fc else None,
+            predicted_status=fc.predicted_status if fc else None,
+        ))
+    return result
 
 
 @router.get("/districts", response_model=list[DistrictOut])

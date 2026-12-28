@@ -233,6 +233,26 @@ class StockForecastOut(BaseModel):
     computed_at: datetime
 
 
+class NearbyStationOut(BaseModel):
+    """지금 위치에서 가까운 대여소 (이용 중 화면의 반납 대여소, 챗봇의 근처 대여소).
+    지금 대수의 기준(basis)은 상세 시트와 같다. 예측에 실패한 대여소는 predicted_* 칸이 비어 있다."""
+
+    station_id: str
+    name: str | None
+    lat: float
+    lon: float
+    distance_m: int
+    basis: str
+    current_bikes: int
+    capacity: int
+    empty_docks: int
+    current_status: str
+    target_datetime: datetime | None = None
+    predicted_bikes: int | None = None
+    predicted_empty_docks: int | None = None
+    predicted_status: str | None = None
+
+
 class SocialLinkOut(BaseModel):
     provider: str
     email: str | None = None
