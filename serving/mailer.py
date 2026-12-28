@@ -25,14 +25,22 @@ def is_configured() -> bool:
     return all(os.getenv(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"))
 
 
-def send_mail(to: str, subject: str, body: str) -> None:
-    if not is_configured():
-        raise MailUnavailable("메일 발송 설정이 없습니다.")
+def build_message(to: str, subject: str, body: str, html_body: str | None = None) -> EmailMessage:
+    """글자 버전을 기본으로 두고, HTML이 있으면 대체 본문으로 붙인다 (HTML을 못 보는 메일 앱 대비)."""
     msg = EmailMessage()
-    msg["From"] = formataddr((SENDER_NAME, os.getenv("MAIL_FROM") or os.getenv("SMTP_USER")))
+    msg["From"] = formataddr((SENDER_NAME, os.getenv("MAIL_FROM") or os.getenv("SMTP_USER") or ""))
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content(body)
+    if html_body:
+        msg.add_alternative(html_body, subtype="html")
+    return msg
+
+
+def send_mail(to: str, subject: str, body: str, html_body: str | None = None) -> None:
+    if not is_configured():
+        raise MailUnavailable("메일 발송 설정이 없습니다.")
+    msg = build_message(to, subject, body, html_body)
     try:
         with smtplib.SMTP(os.getenv("SMTP_HOST"), int(os.getenv("SMTP_PORT", "587")), timeout=15) as smtp:
             smtp.starttls()

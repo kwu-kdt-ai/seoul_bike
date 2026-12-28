@@ -24,6 +24,9 @@ from serving.account_recovery import (
     make_code, mask_login_id, password_fingerprint,
 )
 from serving.district import district_name
+from serving.mail_templates import (
+    MailContent, find_id_mail, find_password_code_mail, site_domain_from_env, social_only_mail,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -280,8 +283,8 @@ def list_links(
 # 가입 여부가 드러나지 않게 계정이 있든 없든 같은 응답을 주고, 메일은 응답 뒤에 보낸다
 # (메일 발송 시간 차이로 가입 여부를 알 수 없게). 발송 설정이 없으면 계정을 찾기 전에 503.
 
-_FIND_ID_MESSAGE = "입력하신 이메일로 아이디를 보냈어요. 메일이 오지 않으면 이름과 이메일을 다시 확인해 주세요."
-_RESET_MESSAGE = "입력하신 이메일로 인증번호를 보냈어요. 10분 안에 입력해 주세요."
+_FIND_ID_MESSAGE = "입력하신 이메일로 아이디를 보냈어요. 메일이 오지 않으면 스팸함을 확인하거나 이름과 이메일을 다시 확인해 주세요."
+_RESET_MESSAGE = "입력하신 이메일로 인증번호를 보냈어요. 10분 안에 입력해 주세요. 메일이 오지 않으면 스팸함도 확인해 주세요."
 _PROVIDER_NAMES = {"kakao": "카카오", "google": "구글"}
 
 _reset_attempts = AttemptCounter()
@@ -293,9 +296,9 @@ def _require_mailer() -> None:
         raise HTTPException(503, "지금은 메일을 보낼 수 없어요. 잠시 뒤 다시 시도해 주세요.")
 
 
-def _send_quietly(to: str, subject: str, body: str) -> None:
+def _send_quietly(to: str, mail: MailContent) -> None:
     try:
-        mailer.send_mail(to, subject, body)
+        mailer.send_mail(to, mail.subject, mail.text, mail.html)
     except mailer.MailUnavailable:
         pass  # mailer가 기록함, 응답은 이미 나감
 
@@ -323,19 +326,12 @@ def find_login_id(
         )
     ).scalars().all()
     if accounts:
-        lines = []
-        for a in accounts:
-            providers = _social_providers(session, a.id)
-            if a.password_hash:
-                lines.append(f"- 아이디: {a.login_id}")
-            else:
-                lines.append(f"- {', '.join(providers) or '소셜'} 로그인으로 가입한 계정이에요. 앱에서 {', '.join(providers) or '소셜'} 로그인을 눌러 주세요.")
-        body = (
-            f"{req.name.strip()}님, 서울자전거 따릉이 계정 안내예요.\n\n"
-            + "\n".join(lines)
-            + "\n\n직접 요청하지 않았다면 이 메일은 무시해 주세요."
-        )
-        background.add_task(_send_quietly, req.email, "[따릉이] 아이디 안내", body)
+        login_ids = [a.login_id for a in accounts if a.password_hash]
+        social = [
+            ", ".join(_social_providers(session, a.id)) or "소셜" for a in accounts if not a.password_hash
+        ]
+        mail = find_id_mail(req.name.strip(), login_ids, social, site_domain_from_env())
+        background.add_task(_send_quietly, req.email, mail)
     return MessageOut(message=_FIND_ID_MESSAGE)
 
 
@@ -360,18 +356,14 @@ def request_find_password(
     if account is not None and account.password_hash:
         token = create_reset_token(SECRET_KEY, account.id, code, account.password_hash)
         if can_send:
-            background.add_task(
-                _send_quietly, account.email, "[따릉이] 비밀번호 찾기 인증번호",
-                f"인증번호: {code}\n\n10분 안에 앱에 입력해 주세요. 직접 요청하지 않았다면 이 메일은 무시해 주세요.",
-            )
+            background.add_task(_send_quietly, account.email, find_password_code_mail(code, site_domain_from_env()))
         return PasswordResetStartOut(message=_RESET_MESSAGE, reset_token=token)
 
     if account is not None and can_send:
         providers = ", ".join(_social_providers(session, account.id)) or "소셜"
         background.add_task(
-            _send_quietly, account.email, "[따릉이] 비밀번호 찾기 안내",
-            f"{mask_login_id(account.login_id)} 계정은 {providers} 로그인으로 가입해 비밀번호가 없어요. "
-            f"앱에서 {providers} 로그인을 눌러 주세요.",
+            _send_quietly, account.email,
+            social_only_mail(mask_login_id(account.login_id), providers, site_domain_from_env()),
         )
     # 없는 계정이나 소셜 계정은 통과할 수 없는 토큰 (응답 모양은 같게)
     return PasswordResetStartOut(message=_RESET_MESSAGE, reset_token=create_reset_token(SECRET_KEY, 0, code, None))
