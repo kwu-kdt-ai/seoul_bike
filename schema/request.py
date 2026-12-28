@@ -12,6 +12,19 @@ class LoginRequest(BaseModel):
     role: Literal["admin", "driver", "user"]
 
 
+def check_password_policy(v: str) -> str:
+    """회원가입과 비밀번호 재설정이 함께 쓰는 규칙: 8~16자, 영문, 숫자, 특수문자 포함."""
+    if not (8 <= len(v) <= 16):
+        raise ValueError("password must be 8-16 characters long")
+    if not re.search(r"[A-Za-z]", v):
+        raise ValueError("password must contain a letter")
+    if not re.search(r"[0-9]", v):
+        raise ValueError("password must contain a number")
+    if not re.search(r"[^A-Za-z0-9]", v):
+        raise ValueError("password must contain a special character")
+    return v
+
+
 class SignupRequest(BaseModel):
     login_id: str
     password: str
@@ -22,20 +35,41 @@ class SignupRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def password_meets_policy(cls, v):
-        if not (8 <= len(v) <= 16):
-            raise ValueError("password must be 8-16 characters long")
-        if not re.search(r"[A-Za-z]", v):
-            raise ValueError("password must contain a letter")
-        if not re.search(r"[0-9]", v):
-            raise ValueError("password must contain a number")
-        if not re.search(r"[^A-Za-z0-9]", v):
-            raise ValueError("password must contain a special character")
-        return v
+        return check_password_policy(v)
 
     @field_validator("password_confirm")
     @classmethod
     def passwords_match(cls, v, info):
         if "password" in info.data and v != info.data["password"]:
+            raise ValueError("passwords do not match")
+        return v
+
+
+class FindLoginIdRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    email: EmailStr
+
+
+class PasswordResetRequest(BaseModel):
+    login_id: str = Field(min_length=1, max_length=50)
+    email: EmailStr
+
+
+class PasswordResetConfirmRequest(BaseModel):
+    reset_token: str
+    code: str = Field(pattern=r"^\s*\d{6}\s*$")
+    new_password: str
+    new_password_confirm: str
+
+    @field_validator("new_password")
+    @classmethod
+    def password_meets_policy(cls, v):
+        return check_password_policy(v)
+
+    @field_validator("new_password_confirm")
+    @classmethod
+    def passwords_match(cls, v, info):
+        if "new_password" in info.data and v != info.data["new_password"]:
             raise ValueError("passwords do not match")
         return v
 

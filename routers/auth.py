@@ -1,12 +1,12 @@
 import secrets
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from auth.deps import get_current_user
-from auth.jwt import create_access_token, create_refresh_token, decode_refresh_token
+from auth.jwt import SECRET_KEY, create_access_token, create_refresh_token, decode_refresh_token
 from auth.password import hash_password, verify_password
 from auth.social import (
     SocialConfigError, SocialIdentity, SocialTokenError, exchange_kakao_code, verify_id_token,
@@ -14,9 +14,15 @@ from auth.social import (
 from database.db_connection import get_session
 from models.models import Account, SocialAccount
 from schema.request import (
-    KakaoCodeRequest, LoginRequest, RefreshRequest, SignupRequest, SocialLinkRequest, SocialLoginRequest,
+    FindLoginIdRequest, KakaoCodeRequest, LoginRequest, PasswordResetConfirmRequest, PasswordResetRequest,
+    RefreshRequest, SignupRequest, SocialLinkRequest, SocialLoginRequest,
 )
-from schema.response import AccountOut, SocialLinkOut, TokenResponse
+from schema.response import AccountOut, MessageOut, PasswordResetStartOut, SocialLinkOut, TokenResponse
+from serving import mailer
+from serving.account_recovery import (
+    AttemptCounter, Cooldown, ResetTokenError, code_matches, create_reset_token, decode_reset_token,
+    make_code, mask_login_id, password_fingerprint,
+)
 from serving.district import district_name
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -268,3 +274,133 @@ def list_links(
         select(SocialAccount).where(SocialAccount.account_id == user.id).order_by(SocialAccount.created_at)
     ).scalars().all()
     return [SocialLinkOut(provider=l.provider, email=l.email, created_at=l.created_at) for l in links]
+
+
+# ── 아이디 찾기, 비밀번호 재설정 (일반 회원) ────────────────────────────────────────
+# 가입 여부가 드러나지 않게 계정이 있든 없든 같은 응답을 주고, 메일은 응답 뒤에 보낸다
+# (메일 발송 시간 차이로 가입 여부를 알 수 없게). 발송 설정이 없으면 계정을 찾기 전에 503.
+
+_FIND_ID_MESSAGE = "입력하신 이메일로 아이디를 보냈어요. 메일이 오지 않으면 이름과 이메일을 다시 확인해 주세요."
+_RESET_MESSAGE = "입력하신 이메일로 인증번호를 보냈어요. 10분 안에 입력해 주세요."
+_PROVIDER_NAMES = {"kakao": "카카오", "google": "구글"}
+
+_reset_attempts = AttemptCounter()
+_mail_cooldown = Cooldown()
+
+
+def _require_mailer() -> None:
+    if not mailer.is_configured():
+        raise HTTPException(503, "지금은 메일을 보낼 수 없어요. 잠시 뒤 다시 시도해 주세요.")
+
+
+def _send_quietly(to: str, subject: str, body: str) -> None:
+    try:
+        mailer.send_mail(to, subject, body)
+    except mailer.MailUnavailable:
+        pass  # mailer가 기록함, 응답은 이미 나감
+
+
+def _social_providers(session: Session, account_id: int) -> list[str]:
+    rows = session.execute(select(SocialAccount.provider).where(SocialAccount.account_id == account_id)).scalars().all()
+    return [_PROVIDER_NAMES.get(p, p) for p in rows]
+
+
+@router.post("/find-id", response_model=MessageOut, status_code=202)
+def find_login_id(
+    req: FindLoginIdRequest, background: BackgroundTasks, session: Session = Depends(get_session)
+) -> MessageOut:
+    """이름과 이메일이 맞는 일반 회원 계정의 아이디를 그 이메일로 보낸다."""
+    _require_mailer()
+    email = req.email.strip().lower()
+    if not _mail_cooldown.try_acquire(f"find:{email}"):
+        return MessageOut(message=_FIND_ID_MESSAGE)
+    accounts = session.execute(
+        select(Account).where(
+            func.lower(Account.email) == email,
+            Account.name == req.name.strip(),
+            Account.role == "user",
+            Account.is_active.is_(True),
+        )
+    ).scalars().all()
+    if accounts:
+        lines = []
+        for a in accounts:
+            providers = _social_providers(session, a.id)
+            if a.password_hash:
+                lines.append(f"- 아이디: {a.login_id}")
+            else:
+                lines.append(f"- {', '.join(providers) or '소셜'} 로그인으로 가입한 계정이에요. 앱에서 {', '.join(providers) or '소셜'} 로그인을 눌러 주세요.")
+        body = (
+            f"{req.name.strip()}님, 서울자전거 따릉이 계정 안내예요.\n\n"
+            + "\n".join(lines)
+            + "\n\n직접 요청하지 않았다면 이 메일은 무시해 주세요."
+        )
+        background.add_task(_send_quietly, req.email, "[따릉이] 아이디 안내", body)
+    return MessageOut(message=_FIND_ID_MESSAGE)
+
+
+@router.post("/password-reset/request", response_model=PasswordResetStartOut, status_code=202)
+def request_password_reset(
+    req: PasswordResetRequest, background: BackgroundTasks, session: Session = Depends(get_session)
+) -> PasswordResetStartOut:
+    """아이디와 이메일이 맞으면 인증번호 6자리를 메일로 보낸다. 응답의 reset_token은 confirm에 그대로 보낸다."""
+    _require_mailer()
+    email = req.email.strip().lower()
+    account = session.execute(
+        select(Account).where(
+            Account.login_id == req.login_id.strip(),
+            func.lower(Account.email) == email,
+            Account.role == "user",
+            Account.is_active.is_(True),
+        )
+    ).scalar_one_or_none()
+
+    code = make_code()
+    can_send = _mail_cooldown.try_acquire(f"reset:{email}")
+    if account is not None and account.password_hash:
+        token = create_reset_token(SECRET_KEY, account.id, code, account.password_hash)
+        if can_send:
+            background.add_task(
+                _send_quietly, account.email, "[따릉이] 비밀번호 재설정 인증번호",
+                f"인증번호: {code}\n\n10분 안에 앱에 입력해 주세요. 직접 요청하지 않았다면 이 메일은 무시해 주세요.",
+            )
+        return PasswordResetStartOut(message=_RESET_MESSAGE, reset_token=token)
+
+    if account is not None and can_send:
+        providers = ", ".join(_social_providers(session, account.id)) or "소셜"
+        background.add_task(
+            _send_quietly, account.email, "[따릉이] 비밀번호 재설정 안내",
+            f"{mask_login_id(account.login_id)} 계정은 {providers} 로그인으로 가입해 비밀번호가 없어요. "
+            f"앱에서 {providers} 로그인을 눌러 주세요.",
+        )
+    # 없는 계정이나 소셜 계정은 통과할 수 없는 토큰 (응답 모양은 같게)
+    return PasswordResetStartOut(message=_RESET_MESSAGE, reset_token=create_reset_token(SECRET_KEY, 0, code, None))
+
+
+@router.post("/password-reset/confirm", status_code=204)
+def confirm_password_reset(req: PasswordResetConfirmRequest, session: Session = Depends(get_session)) -> None:
+    try:
+        claim = decode_reset_token(SECRET_KEY, req.reset_token)
+    except ResetTokenError as e:
+        raise HTTPException(400, str(e))
+    if _reset_attempts.is_locked(claim.jti):
+        raise HTTPException(429, "인증번호를 여러 번 틀렸어요. 인증번호를 다시 요청해 주세요.")
+
+    account = session.get(Account, claim.account_id) if claim.account_id else None
+    valid = (
+        account is not None
+        and account.is_active
+        and account.role == "user"
+        and bool(account.password_hash)
+        and password_fingerprint(account.password_hash) == claim.fingerprint
+        and code_matches(SECRET_KEY, claim, req.code)
+    )
+    if not valid:
+        left = _reset_attempts.add_failure(claim.jti)
+        if left == 0:
+            raise HTTPException(429, "인증번호를 여러 번 틀렸어요. 인증번호를 다시 요청해 주세요.")
+        raise HTTPException(400, f"인증번호가 맞지 않아요. {left}번 더 입력할 수 있어요.")
+
+    account.password_hash = hash_password(req.new_password)
+    session.commit()
+    _reset_attempts.clear(claim.jti)
