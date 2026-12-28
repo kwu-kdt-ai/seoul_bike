@@ -1,18 +1,29 @@
-from datetime import datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from auth.deps import require_role
 from database.db_connection import get_session
-from models.models import Account, Dispatch, StationStock
+from models.models import Account, Dispatch, StationLoc, StationStock
 from schema.request import DispatchBatchStatusUpdateRequest, DispatchStatusUpdateRequest
-from schema.response import DispatchOut
+from schema.response import DispatchOut, DriverTodaySummaryOut
+from serving.driver_summary import CompletedOrder, summarize
 from serving.report_matching import bike_ids_by_dispatch
 from serving.station_lookup import get_station_names
 
 router = APIRouter(prefix="/driver", tags=["driver"])
+
+_KST = ZoneInfo("Asia/Seoul")
+
+
+def _day_range(day: date) -> tuple[datetime, datetime]:
+    """그 날 0시부터 다음 날 0시까지. 완료 시각(dropoff_completed_at)은 서버 컨테이너 시계
+    (Dockerfile TZ=Asia/Seoul)의 datetime.now()로 찍히므로 KST 날짜 그대로 비교한다."""
+    start = datetime.combine(day, datetime.min.time())
+    return start, start + timedelta(days=1)
 
 
 def _dispatch_out(order: Dispatch, names: dict, driver_name: str | None, bike_ids: list[str] | None = None) -> DispatchOut:
@@ -41,12 +52,22 @@ def _dispatch_out(order: Dispatch, names: dict, driver_name: str | None, bike_id
 @router.get("/orders", response_model=list[DispatchOut])
 def my_orders(
     status: str | None = None,
+    completed_on: date | None = None,
     session: Session = Depends(get_session),
     driver: Account = Depends(require_role("driver")),
 ) -> list[DispatchOut]:
+    """내 지시서 목록. completed_on(YYYY-MM-DD)을 주면 그 날 완료한 지시서만
+    (오늘 작업 요약을 눌렀을 때의 오늘 처리 목록)."""
     stmt = select(Dispatch).where(Dispatch.driver_id == driver.id)
     if status:
         stmt = stmt.where(Dispatch.status.in_(status.split(",")))
+    if completed_on:
+        start, end = _day_range(completed_on)
+        stmt = stmt.where(
+            Dispatch.status == "완료",
+            Dispatch.dropoff_completed_at >= start,
+            Dispatch.dropoff_completed_at < end,
+        )
     orders = session.execute(stmt.order_by(Dispatch.ordered_at.desc())).scalars().all()
 
     station_ids = set()
@@ -55,6 +76,62 @@ def my_orders(
     names = get_station_names(session, station_ids)
     bike_ids_map = bike_ids_by_dispatch(session, orders)
     return [_dispatch_out(o, names, driver.name, bike_ids_map.get(o.id)) for o in orders]
+
+
+@router.get("/summary/today", response_model=DriverTodaySummaryOut)
+def today_summary(
+    session: Session = Depends(get_session),
+    driver: Account = Depends(require_role("driver")),
+) -> DriverTodaySummaryOut:
+    """지시서 목록 위 오늘 작업 요약 한 줄: 처리한 지시서 수, 옮긴 자전거 대수, 이동 거리.
+    대기와 진행중 수는 날짜와 상관없이 지금 남아 있는 지시서 기준 (목록 필터 숫자용)."""
+    today = datetime.now(_KST).date()
+    start, end = _day_range(today)
+    done = session.execute(
+        select(Dispatch).where(
+            Dispatch.driver_id == driver.id,
+            Dispatch.status == "완료",
+            Dispatch.dropoff_completed_at >= start,
+            Dispatch.dropoff_completed_at < end,
+        )
+    ).scalars().all()
+
+    station_ids = {o.from_station_id for o in done} | {o.to_station_id for o in done}
+    coords = {
+        sid: (float(lat), float(lon))
+        for sid, lat, lon in session.execute(
+            select(StationLoc.station_id, StationLoc.lat, StationLoc.lon).where(StationLoc.station_id.in_(station_ids))
+        ).all()
+        if lat is not None and lon is not None
+    } if station_ids else {}
+
+    summary = summarize(
+        CompletedOrder(
+            order_type=o.order_type,
+            general_qty=o.general_qty,
+            sprout_qty=o.sprout_qty,
+            completed_at=o.dropoff_completed_at,
+            from_coord=coords.get(o.from_station_id),
+            to_coord=coords.get(o.to_station_id),
+        )
+        for o in done
+    )
+
+    open_counts = dict(
+        session.execute(
+            select(Dispatch.status, func.count())
+            .where(Dispatch.driver_id == driver.id, Dispatch.status.in_(["대기", "진행중"]))
+            .group_by(Dispatch.status)
+        ).all()
+    )
+    return DriverTodaySummaryOut(
+        work_date=today,
+        completed_orders=summary.completed_orders,
+        moved_bikes=summary.moved_bikes,
+        distance_km=summary.distance_km,
+        waiting_orders=int(open_counts.get("대기", 0)),
+        in_progress_orders=int(open_counts.get("진행중", 0)),
+    )
 
 
 def _clamp(value: int, low: int, high: int) -> int:

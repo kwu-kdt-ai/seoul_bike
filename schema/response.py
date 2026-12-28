@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel
 
@@ -251,6 +251,18 @@ class NearbyStationOut(BaseModel):
     predicted_bikes: int | None = None
     predicted_empty_docks: int | None = None
     predicted_status: str | None = None
+
+
+class DriverTodaySummaryOut(BaseModel):
+    """기사 앱 지시서 목록 위 오늘 작업 요약 (serving/driver_summary.py).
+    distance_km는 완료 순서대로 대여소를 이은 직선거리 합 (도로 거리가 아닌 근사값)."""
+
+    work_date: date
+    completed_orders: int
+    moved_bikes: int
+    distance_km: float
+    waiting_orders: int
+    in_progress_orders: int
 
 
 class SocialLinkOut(BaseModel):
