@@ -276,7 +276,7 @@ def list_links(
     return [SocialLinkOut(provider=l.provider, email=l.email, created_at=l.created_at) for l in links]
 
 
-# ── 아이디 찾기, 비밀번호 재설정 (일반 회원) ────────────────────────────────────────
+# ── 아이디 찾기, 비밀번호 찾기 (일반 회원) ────────────────────────────────────────
 # 가입 여부가 드러나지 않게 계정이 있든 없든 같은 응답을 주고, 메일은 응답 뒤에 보낸다
 # (메일 발송 시간 차이로 가입 여부를 알 수 없게). 발송 설정이 없으면 계정을 찾기 전에 503.
 
@@ -339,11 +339,11 @@ def find_login_id(
     return MessageOut(message=_FIND_ID_MESSAGE)
 
 
-@router.post("/password-reset/request", response_model=PasswordResetStartOut, status_code=202)
-def request_password_reset(
+@router.post("/find-password/request", response_model=PasswordResetStartOut, status_code=202)
+def request_find_password(
     req: PasswordResetRequest, background: BackgroundTasks, session: Session = Depends(get_session)
 ) -> PasswordResetStartOut:
-    """아이디와 이메일이 맞으면 인증번호 6자리를 메일로 보낸다. 응답의 reset_token은 confirm에 그대로 보낸다."""
+    """아이디와 이메일이 맞으면 인증번호 6자리를 메일로 보낸다. 응답의 reset_token은 /auth/find-password/confirm에 그대로 보낸다."""
     _require_mailer()
     email = req.email.strip().lower()
     account = session.execute(
@@ -361,7 +361,7 @@ def request_password_reset(
         token = create_reset_token(SECRET_KEY, account.id, code, account.password_hash)
         if can_send:
             background.add_task(
-                _send_quietly, account.email, "[따릉이] 비밀번호 재설정 인증번호",
+                _send_quietly, account.email, "[따릉이] 비밀번호 찾기 인증번호",
                 f"인증번호: {code}\n\n10분 안에 앱에 입력해 주세요. 직접 요청하지 않았다면 이 메일은 무시해 주세요.",
             )
         return PasswordResetStartOut(message=_RESET_MESSAGE, reset_token=token)
@@ -369,7 +369,7 @@ def request_password_reset(
     if account is not None and can_send:
         providers = ", ".join(_social_providers(session, account.id)) or "소셜"
         background.add_task(
-            _send_quietly, account.email, "[따릉이] 비밀번호 재설정 안내",
+            _send_quietly, account.email, "[따릉이] 비밀번호 찾기 안내",
             f"{mask_login_id(account.login_id)} 계정은 {providers} 로그인으로 가입해 비밀번호가 없어요. "
             f"앱에서 {providers} 로그인을 눌러 주세요.",
         )
@@ -377,8 +377,8 @@ def request_password_reset(
     return PasswordResetStartOut(message=_RESET_MESSAGE, reset_token=create_reset_token(SECRET_KEY, 0, code, None))
 
 
-@router.post("/password-reset/confirm", status_code=204)
-def confirm_password_reset(req: PasswordResetConfirmRequest, session: Session = Depends(get_session)) -> None:
+@router.post("/find-password/confirm", status_code=204)
+def confirm_find_password(req: PasswordResetConfirmRequest, session: Session = Depends(get_session)) -> None:
     try:
         claim = decode_reset_token(SECRET_KEY, req.reset_token)
     except ResetTokenError as e:

@@ -326,10 +326,10 @@ class MessageOut(BaseModel):
 
 
 class PasswordResetStartOut(BaseModel):
-    """비밀번호 재설정 1단계 응답. 계정이 있든 없든 같은 모양 (가입 여부가 드러나지 않게)."""
+    """비밀번호 찾기 1단계 응답. 계정이 있든 없든 같은 모양 (가입 여부가 드러나지 않게)."""
 
     message: str
-    reset_token: str  # 10분 유효, POST /auth/password-reset/confirm에 그대로 보냄
+    reset_token: str  # 10분 유효, POST /auth/find-password/confirm에 그대로 보냄
 
 
 class SocialLinkOut(BaseModel):

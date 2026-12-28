@@ -1,5 +1,5 @@
 """
-serving/account_recovery.py 아이디 찾기와 비밀번호 재설정 단위 테스트 (DB, 메일 없이 실행)
+serving/account_recovery.py 아이디 찾기와 비밀번호 찾기 단위 테스트 (DB, 메일 없이 실행)
 
 실행: python -m pytest tests/test_account_recovery.py
 """

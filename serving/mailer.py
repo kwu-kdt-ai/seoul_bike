@@ -1,5 +1,5 @@
 """
-서비스 안내 메일 발송 (SMTP). 아이디 찾기, 비밀번호 재설정 인증번호에 쓴다.
+서비스 안내 메일 발송 (SMTP). 아이디 찾기, 비밀번호 찾기 인증번호에 쓴다.
 
 서버 .env
     SMTP_HOST, SMTP_PORT(기본 587, STARTTLS), SMTP_USER, SMTP_PASSWORD, MAIL_FROM(없으면 SMTP_USER)

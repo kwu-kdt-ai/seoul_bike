@@ -13,7 +13,7 @@ class LoginRequest(BaseModel):
 
 
 def check_password_policy(v: str) -> str:
-    """회원가입과 비밀번호 재설정이 함께 쓰는 규칙: 8~16자, 영문, 숫자, 특수문자 포함."""
+    """회원가입과 비밀번호 찾기가 함께 쓰는 규칙: 8~16자, 영문, 숫자, 특수문자 포함."""
     if not (8 <= len(v) <= 16):
         raise ValueError("password must be 8-16 characters long")
     if not re.search(r"[A-Za-z]", v):
