@@ -66,6 +66,8 @@ class ReportCreateRequest(BaseModel):
     issue: str
     # 사용자가 고른 고장 칩 (serving/fault_label.py 코드, "잘 모르겠어요"면 비움)
     fault_label: str | None = None
+    # 사진을 올렸으면 POST /station/reports/photo가 돌려준 photo_token (사진 키와 AI 판별 결과 서명)
+    photo_token: str | None = None
 
     @field_validator("fault_label")
     @classmethod
@@ -100,6 +102,13 @@ class DispatchStatusUpdateRequest(BaseModel):
 class DispatchBatchStatusUpdateRequest(BaseModel):
     order_ids: list[int] = Field(min_length=1)
     action: Literal["start", "complete"]
+
+
+class DriverRouteRequest(BaseModel):
+    """일괄 시작할 지시서들의 최단 방문 순서 요청. 위치를 못 받았으면 lat, lon을 비워 보낸다."""
+    order_ids: list[int] = Field(min_length=1, max_length=15)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)
 
 
 class ReportStatusUpdateRequest(BaseModel):

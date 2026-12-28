@@ -1,8 +1,9 @@
 """
 대여소의 "다음 정시 예상 재고"를 계산하는 공용 로직.
 
-대여소 상세 시트 API(routers/station.py), 예측 기록 배치(serving/stock_prediction_log.py)가
-같은 함수를 쓴다 - 앞으로 이용 중 화면, 챗봇 도구, 출근길 알림도 이 함수를 그대로 가져다 쓴다.
+대여소 상세 시트 API, 가까운 대여소 API(routers/station.py), 예측 기록 배치
+(serving/stock_prediction_log.py)가 같은 함수를 쓴다 - 앞으로 챗봇 도구, 출근길 알림도
+이 함수를 그대로 가져다 쓴다.
 
 계산식
     예상 대수 = max(0, 지금 대수 + 남은 시간 예측 반납 - 남은 시간 예측 대여)
@@ -187,6 +188,20 @@ def app_stocks(session: Session, station_ids: Iterable[str], now: datetime) -> d
     }
 
 
+def current_stocks(
+    session: Session, station_ids: Iterable[str], now: datetime | None = None, allow_app_fallback: bool = True
+) -> dict[str, CurrentStock]:
+    """대여소별 "지금 대수". 상세 시트와 같은 기준: rt 스냅샷이 있으면 rt, 없으면 앱 재고.
+    가까운 대여소 목록(/station/nearby)처럼 예측 없이 지금 대수만 필요한 곳에서도 쓴다."""
+    ids = list(dict.fromkeys(station_ids))
+    now = now or now_kst()
+    currents = latest_rt_snapshots(session, ids, now, db_clock_offset(session))
+    if allow_app_fallback:
+        missing = [sid for sid in ids if sid not in currents]
+        currents.update(app_stocks(session, missing, now))
+    return currents
+
+
 # ── 모델 예측 (시간 단위 캐시) ──────────────────────────────────────────────────────
 
 _cache_lock = threading.Lock()
@@ -248,12 +263,10 @@ def forecast_stations(
     target = next_target_hour(now)
     bucket = target - timedelta(hours=1)
 
-    currents: dict[str, CurrentStock] = {}
     if basis == BASIS_RT:
-        currents = latest_rt_snapshots(session, ids, now, db_clock_offset(session))
-    if basis == BASIS_APP or allow_app_fallback:
-        missing = [sid for sid in ids if sid not in currents]
-        currents.update(app_stocks(session, missing, now))
+        currents = current_stocks(session, ids, now, allow_app_fallback)
+    else:
+        currents = app_stocks(session, ids, now)
 
     results: dict[str, StockForecast] = {}
     failures: dict[str, str] = {}

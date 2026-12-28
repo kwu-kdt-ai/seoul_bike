@@ -5,14 +5,19 @@ from models.models import Dispatch, Report
 
 
 def bike_ids_by_dispatch(session: Session, orders: list[Dispatch]) -> dict[int, list[str]]:
-    """고장수거 지시서별로 수거 대상 자전거 ID 목록을 묶어 준다.
+    """고장수거 지시서별 수거 대상 자전거 ID 목록 (reports_by_dispatch의 자전거 ID만)."""
+    return {oid: [r.bike_id for r in reports] for oid, reports in reports_by_dispatch(session, orders).items()}
+
+
+def reports_by_dispatch(session: Session, orders: list[Dispatch]) -> dict[int, list[Report]]:
+    """고장수거 지시서별로 묶인 신고 목록 (신고 시각 순).
 
     지시서에는 대표 신고(report_id) 하나만 저장돼 있고 나머지 신고는 저장돼 있지 않으므로,
     list_reports(routers/admin.py)와 동일한 시간창 매칭(같은 대여소에서 그 지시서 발행 시점
     이전에 접수되고 아직 더 이른 지시서에 매칭되지 않은 신고)으로 역으로 묶는다.
     """
     broken_orders = [o for o in orders if o.order_type == "고장수거"]
-    result: dict[int, list[str]] = {o.id: [] for o in broken_orders}
+    result: dict[int, list[Report]] = {o.id: [] for o in broken_orders}
     if not broken_orders:
         return result
 
@@ -33,6 +38,6 @@ def bike_ids_by_dispatch(session: Session, orders: list[Dispatch]) -> dict[int, 
             None,
         )
         if order:
-            result[order.id].append(r.bike_id)
+            result[order.id].append(r)
 
     return result
