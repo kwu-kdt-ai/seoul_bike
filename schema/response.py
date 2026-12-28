@@ -233,6 +233,28 @@ class StockForecastOut(BaseModel):
     computed_at: datetime
 
 
+class RouteStopOut(BaseModel):
+    seq: int
+    order_id: int
+    station_id: str
+    station_name: str | None
+    action: str  # pickup(재배치 수거), dropoff(재배치 배치), fault(고장 수거)
+    lat: float
+    lon: float
+    leg_m: int  # 직전 지점(첫 곳은 지금 위치)에서 이곳까지 직선거리
+
+
+class DriverRouteOut(BaseModel):
+    """최단 방문 순서 (serving/route_plan.py). 거리는 직선거리, 시간은 평균 속도와 처리 시간 어림값.
+    started_from_location이 거짓이면 위치를 못 받아 첫 대여소에서 출발한다고 보고 계산한 결과다."""
+
+    stops: list[RouteStopOut]
+    total_m: int
+    estimated_min: int
+    started_from_location: bool
+    exact: bool  # 참이면 모든 순서를 비교한 정확한 최단, 거짓이면 근사
+
+
 class SocialLinkOut(BaseModel):
     provider: str
     email: str | None = None
