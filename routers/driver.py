@@ -1,19 +1,31 @@
-from datetime import datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from auth.deps import require_role
 from database.db_connection import get_session
-from models.models import Account, Dispatch, Report, StationStock
-from schema.request import DispatchBatchStatusUpdateRequest, DispatchStatusUpdateRequest
-from schema.response import DispatchOut, FaultReportBriefOut
+from models.models import Account, Dispatch, Report, StationLoc, StationStock
+from schema.request import DispatchBatchStatusUpdateRequest, DispatchStatusUpdateRequest, DriverRouteRequest
+from schema.response import DispatchOut, DriverRouteOut, DriverTodaySummaryOut, FaultReportBriefOut, RouteStopOut
+from serving.driver_summary import CompletedOrder, summarize
 from serving.photo_store import photo_url
 from serving.report_matching import reports_by_dispatch
+from serving.route_plan import plan_route, stops_for_order
 from serving.station_lookup import get_station_names
 
 router = APIRouter(prefix="/driver", tags=["driver"])
+
+_KST = ZoneInfo("Asia/Seoul")
+
+
+def _day_range(day: date) -> tuple[datetime, datetime]:
+    """그 날 0시부터 다음 날 0시까지. 완료 시각(dropoff_completed_at)은 서버 컨테이너 시계
+    (Dockerfile TZ=Asia/Seoul)의 datetime.now()로 찍히므로 KST 날짜 그대로 비교한다."""
+    start = datetime.combine(day, datetime.min.time())
+    return start, start + timedelta(days=1)
 
 
 def _fault_report_out(r: Report) -> FaultReportBriefOut:
@@ -57,12 +69,22 @@ def _dispatch_out(order: Dispatch, names: dict, driver_name: str | None, reports
 @router.get("/orders", response_model=list[DispatchOut])
 def my_orders(
     status: str | None = None,
+    completed_on: date | None = None,
     session: Session = Depends(get_session),
     driver: Account = Depends(require_role("driver")),
 ) -> list[DispatchOut]:
+    """내 지시서 목록. completed_on(YYYY-MM-DD)을 주면 그 날 완료한 지시서만
+    (오늘 작업 요약을 눌렀을 때의 오늘 처리 목록)."""
     stmt = select(Dispatch).where(Dispatch.driver_id == driver.id)
     if status:
         stmt = stmt.where(Dispatch.status.in_(status.split(",")))
+    if completed_on:
+        start, end = _day_range(completed_on)
+        stmt = stmt.where(
+            Dispatch.status == "완료",
+            Dispatch.dropoff_completed_at >= start,
+            Dispatch.dropoff_completed_at < end,
+        )
     orders = session.execute(stmt.order_by(Dispatch.ordered_at.desc())).scalars().all()
 
     station_ids = set()
@@ -71,6 +93,126 @@ def my_orders(
     names = get_station_names(session, station_ids)
     reports_map = reports_by_dispatch(session, orders)
     return [_dispatch_out(o, names, driver.name, reports_map.get(o.id)) for o in orders]
+
+
+@router.get("/summary/today", response_model=DriverTodaySummaryOut)
+def today_summary(
+    session: Session = Depends(get_session),
+    driver: Account = Depends(require_role("driver")),
+) -> DriverTodaySummaryOut:
+    """지시서 목록 위 오늘 작업 요약 한 줄: 처리한 지시서 수, 옮긴 자전거 대수, 이동 거리.
+    대기와 진행중 수는 날짜와 상관없이 지금 남아 있는 지시서 기준 (목록 필터 숫자용)."""
+    today = datetime.now(_KST).date()
+    start, end = _day_range(today)
+    done = session.execute(
+        select(Dispatch).where(
+            Dispatch.driver_id == driver.id,
+            Dispatch.status == "완료",
+            Dispatch.dropoff_completed_at >= start,
+            Dispatch.dropoff_completed_at < end,
+        )
+    ).scalars().all()
+
+    station_ids = {o.from_station_id for o in done} | {o.to_station_id for o in done}
+    coords = {
+        sid: (float(lat), float(lon))
+        for sid, lat, lon in session.execute(
+            select(StationLoc.station_id, StationLoc.lat, StationLoc.lon).where(StationLoc.station_id.in_(station_ids))
+        ).all()
+        if lat is not None and lon is not None
+    } if station_ids else {}
+
+    summary = summarize(
+        CompletedOrder(
+            order_type=o.order_type,
+            general_qty=o.general_qty,
+            sprout_qty=o.sprout_qty,
+            completed_at=o.dropoff_completed_at,
+            from_coord=coords.get(o.from_station_id),
+            to_coord=coords.get(o.to_station_id),
+        )
+        for o in done
+    )
+
+    open_counts = dict(
+        session.execute(
+            select(Dispatch.status, func.count())
+            .where(Dispatch.driver_id == driver.id, Dispatch.status.in_(["대기", "진행중"]))
+            .group_by(Dispatch.status)
+        ).all()
+    )
+    return DriverTodaySummaryOut(
+        work_date=today,
+        completed_orders=summary.completed_orders,
+        moved_bikes=summary.moved_bikes,
+        distance_km=summary.distance_km,
+        waiting_orders=int(open_counts.get("대기", 0)),
+        in_progress_orders=int(open_counts.get("진행중", 0)),
+    )
+
+
+@router.post("/route", response_model=DriverRouteOut)
+def plan_driver_route(
+    req: DriverRouteRequest,
+    session: Session = Depends(get_session),
+    driver: Account = Depends(require_role("driver")),
+) -> DriverRouteOut:
+    """일괄 시작할 지시서들을 지금 위치에서 도는 최단 방문 순서.
+    재배치는 출발 대여소 수거가 도착 대여소 배치보다 먼저 오도록 계산한다.
+    "경로 다시 계산"이나 처리 중 새 긴급 지시서를 넣을 때도 남은 지시서로 다시 부르면 된다."""
+    if (req.lat is None) != (req.lon is None):
+        raise HTTPException(400, "lat과 lon은 함께 보내거나 함께 비워 주세요.")
+    ids = list(dict.fromkeys(req.order_ids))
+    orders = session.execute(
+        select(Dispatch).where(Dispatch.id.in_(ids), Dispatch.driver_id == driver.id)
+    ).scalars().all()
+    if len(orders) != len(ids):
+        raise HTTPException(404, "지시서를 찾을 수 없습니다.")
+    if any(o.status == "완료" for o in orders):
+        raise HTTPException(409, "완료한 지시서는 경로에 넣을 수 없습니다.")
+
+    station_ids = {o.from_station_id for o in orders} | {o.to_station_id for o in orders}
+    coords = {
+        sid: (float(lat), float(lon))
+        for sid, lat, lon in session.execute(
+            select(StationLoc.station_id, StationLoc.lat, StationLoc.lon).where(StationLoc.station_id.in_(station_ids))
+        ).all()
+        if lat is not None and lon is not None
+    }
+    missing = sorted(station_ids - coords.keys())
+    if missing:
+        raise HTTPException(422, f"위치를 모르는 대여소가 있어 경로를 계산할 수 없습니다: {', '.join(missing)}")
+
+    stops = [
+        stop
+        for o in sorted(orders, key=lambda o: ids.index(o.id))
+        for stop in stops_for_order(
+            o.id, o.order_type, o.from_station_id, o.to_station_id,
+            coords[o.from_station_id], coords[o.to_station_id],
+        )
+    ]
+    start = (req.lat, req.lon) if req.lat is not None else None
+    plan = plan_route(stops, start)
+    names = get_station_names(session, station_ids)
+    return DriverRouteOut(
+        stops=[
+            RouteStopOut(
+                seq=i + 1,
+                order_id=s.order_id,
+                station_id=s.station_id,
+                station_name=names.get(s.station_id),
+                action=s.action,
+                lat=s.coord[0],
+                lon=s.coord[1],
+                leg_m=leg,
+            )
+            for i, (s, leg) in enumerate(zip(plan.stops, plan.legs_m))
+        ],
+        total_m=plan.total_m,
+        estimated_min=plan.estimated_min,
+        started_from_location=start is not None,
+        exact=plan.exact,
+    )
 
 
 def _clamp(value: int, low: int, high: int) -> int:
