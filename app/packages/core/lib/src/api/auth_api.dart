@@ -23,4 +23,69 @@ class AuthApi {
   Future<Map<String, dynamic>> me() => client.get<Map<String, dynamic>>('/auth/me');
 
   Future<void> logout() => client.tokens.clear();
+
+  /// 일반 회원가입 (비밀번호 8~16자, 영문, 숫자, 특수문자 포함)
+  Future<Map<String, dynamic>> signup({
+    required String loginId,
+    required String password,
+    required String passwordConfirm,
+    required String name,
+    required String email,
+  }) => client.post<Map<String, dynamic>>(
+    '/auth/signup',
+    data: {
+      'login_id': loginId,
+      'password': password,
+      'password_confirm': passwordConfirm,
+      'name': name,
+      'email': email,
+    },
+    options: ApiClient.noAuth(),
+  );
+
+  /// 아이디 찾기: 이름과 이메일이 맞으면 아이디를 메일로 보냄.
+  /// 가입 여부와 상관없이 같은 안내 문구가 돌아옴 (화면에 그대로 보여 주기).
+  Future<String> findLoginId({required String name, required String email}) async {
+    final data = await client.post<Map<String, dynamic>>(
+      '/auth/find-id',
+      data: {'name': name, 'email': email},
+      options: ApiClient.noAuth(),
+    );
+    return data['message'] as String;
+  }
+
+  /// 비밀번호 찾기 1단계: 인증번호 메일 요청. 받은 resetToken은 2단계에 그대로 보냄 (10분).
+  Future<PasswordResetStart> requestPasswordReset({required String loginId, required String email}) async {
+    final data = await client.post<Map<String, dynamic>>(
+      '/auth/find-password/request',
+      data: {'login_id': loginId, 'email': email},
+      options: ApiClient.noAuth(),
+    );
+    return PasswordResetStart(message: data['message'] as String, resetToken: data['reset_token'] as String);
+  }
+
+  /// 비밀번호 찾기 2단계: 인증번호와 새 비밀번호. 틀리면 남은 횟수가 담긴 오류(400), 5번 틀리면 429.
+  Future<void> confirmPasswordReset({
+    required String resetToken,
+    required String code,
+    required String newPassword,
+    required String newPasswordConfirm,
+  }) => client.post<void>(
+    '/auth/find-password/confirm',
+    data: {
+      'reset_token': resetToken,
+      'code': code,
+      'new_password': newPassword,
+      'new_password_confirm': newPasswordConfirm,
+    },
+    options: ApiClient.noAuth(),
+  );
+}
+
+/// 비밀번호 찾기 1단계 응답
+class PasswordResetStart {
+  const PasswordResetStart({required this.message, required this.resetToken});
+
+  final String message;
+  final String resetToken;
 }
