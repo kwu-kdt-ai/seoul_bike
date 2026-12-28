@@ -2,11 +2,13 @@ from dataclasses import asdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from auth.deps import get_current_user, require_role
+from auth.jwt import SECRET_KEY
 from database.db_connection import get_session
 from models.models import Account, Report, FavoriteStation, Rental, StationStock, StationLoc
 from schema.request import (
@@ -18,17 +20,37 @@ from schema.request import (
 from schema.response import (
     DistrictOut,
     StockForecastOut,
+    FaultCandidateOut,
     FavoriteOut,
     NearbyStationOut,
     PublicSummaryOut,
+    ReportPhotoOut,
     RentalOut,
     StationDetailOut,
     StationOut,
 )
 from serving.deps import get_champion_models, get_target_encoding_cache
 from serving.district import DISTRICTS, district_id as district_name_to_id, district_name
+from serving.fault_classifier import STATUS_OK, classify
+from serving.fault_label import AI_CONFIDENCE_MIN, FAULT_NAMES
 from serving.mapping import haversine_km, project_latlon_to_canvas
 from serving.nearby import MODE_RETURN, MODES, StationPoint, empty_docks, nearest_points, pick_available
+from serving.photo_store import (
+    MAX_PHOTO_BYTES,
+    PhotoError,
+    PhotoStoreUnavailable,
+    new_photo_key,
+    photo_url,
+    upload_photo,
+    validate_photo,
+)
+from serving.photo_token import (
+    PhotoClaim,
+    PhotoTokenError,
+    create_photo_token,
+    decode_photo_token,
+    final_label_and_source,
+)
 from serving.rt_flow import estimated_rentals
 from serving.station_lookup import get_station_names, resolve_neighborhood
 from serving.station_stock import classify_stock_level, hourly_net_outflow_by_station
@@ -488,6 +510,48 @@ def remove_favorite(
     session.commit()
 
 
+@router.post("/reports/photo", response_model=ReportPhotoOut)
+async def upload_report_photo(
+    photo: UploadFile = File(...),
+    user: Account = Depends(require_role("user")),
+) -> ReportPhotoOut:
+    """고장 신고 사진을 저장하고 AI로 고장 종류를 판별한다.
+    판별 모델이 없거나 확률이 낮아도 사진은 저장되고, 신고는 칩을 직접 골라 그대로 진행한다.
+    돌려준 photo_token을 30분 안에 POST /station/reports에 함께 보내면 사진과 판별 결과가 신고에 붙는다."""
+    data = await photo.read(MAX_PHOTO_BYTES + 1)
+    try:
+        ext = validate_photo(data)
+    except PhotoError as e:
+        raise HTTPException(400, str(e))
+
+    key = new_photo_key(datetime.now(_KST), ext)
+    try:
+        await run_in_threadpool(upload_photo, key, data)
+    except PhotoStoreUnavailable:
+        raise HTTPException(503, "사진을 저장하지 못했어요. 사진 없이 신고하거나 잠시 뒤 다시 시도해 주세요.")
+
+    prediction = await run_in_threadpool(classify, data)
+    token = create_photo_token(
+        SECRET_KEY,
+        # 추천이 없어도(low_confidence) 가장 높은 확률의 종류는 기록해 관리자 확인과 재학습에 쓴다
+        PhotoClaim(
+            user.id,
+            key,
+            prediction.top[0][0] if prediction.top else None,
+            prediction.confidence,
+        ),
+    )
+    return ReportPhotoOut(
+        photo_token=token,
+        photo_url=photo_url(key),
+        ai_status=prediction.status,
+        ai_label=prediction.label if prediction.status == STATUS_OK else None,
+        ai_label_name=FAULT_NAMES.get(prediction.label) if prediction.label else None,
+        ai_confidence=prediction.confidence,
+        candidates=[FaultCandidateOut(code=c, name=FAULT_NAMES[c], probability=p) for c, p in prediction.top],
+    )
+
+
 @router.post("/reports", status_code=201)
 def create_report(
     req: ReportCreateRequest,
@@ -498,16 +562,33 @@ def create_report(
     if station is None:
         raise HTTPException(404, f"Unknown station_id: {req.station_id}")
 
+    claim = None
+    if req.photo_token:
+        try:
+            claim = decode_photo_token(SECRET_KEY, req.photo_token, user.id)
+        except PhotoTokenError as e:
+            raise HTTPException(400, str(e))
+
+    # AI 추천 칩을 그대로 보내면 ai, 다른 칩이면 user (serving/photo_token.final_label_and_source)
+    recommended = claim.ai_label if claim and _is_recommended(claim) else None
+    final_label, label_source = final_label_and_source(req.fault_label, recommended)
     report = Report(
         bike_id=req.bike_id,
         station_id=req.station_id,
         reported_by=user.id,
         issue=req.issue,
-        # 사용자가 칩을 골랐으면 그대로 최종 종류로 (사진 판별 연결은 2주차 고장 신고 이슈에서)
-        final_label=req.fault_label,
-        label_source="user" if req.fault_label else None,
+        photo_url=claim.photo_key if claim else None,
+        ai_label=claim.ai_label if claim else None,
+        ai_confidence=claim.ai_confidence if claim else None,
+        final_label=final_label,
+        label_source=label_source,
     )
     session.add(report)
     session.commit()
     session.refresh(report)
     return {"id": report.id, "status": report.status, "reported_at": report.reported_at}
+
+
+def _is_recommended(claim: PhotoClaim) -> bool:
+    """업로드 때 화면에 "AI 추천" 칩으로 보였던 판별인지 (확률이 기준 이상)."""
+    return claim.ai_confidence is not None and claim.ai_confidence >= AI_CONFIDENCE_MIN

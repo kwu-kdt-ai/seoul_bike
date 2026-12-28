@@ -7,11 +7,12 @@ from sqlalchemy.orm import Session
 
 from auth.deps import require_role
 from database.db_connection import get_session
-from models.models import Account, Dispatch, StationLoc, StationStock
+from models.models import Account, Dispatch, Report, StationLoc, StationStock
 from schema.request import DispatchBatchStatusUpdateRequest, DispatchStatusUpdateRequest, DriverRouteRequest
-from schema.response import DispatchOut, DriverRouteOut, DriverTodaySummaryOut, RouteStopOut
+from schema.response import DispatchOut, DriverRouteOut, DriverTodaySummaryOut, FaultReportBriefOut, RouteStopOut
 from serving.driver_summary import CompletedOrder, summarize
-from serving.report_matching import bike_ids_by_dispatch
+from serving.photo_store import photo_url
+from serving.report_matching import reports_by_dispatch
 from serving.route_plan import plan_route, stops_for_order
 from serving.station_lookup import get_station_names
 
@@ -27,7 +28,21 @@ def _day_range(day: date) -> tuple[datetime, datetime]:
     return start, start + timedelta(days=1)
 
 
-def _dispatch_out(order: Dispatch, names: dict, driver_name: str | None, bike_ids: list[str] | None = None) -> DispatchOut:
+def _fault_report_out(r: Report) -> FaultReportBriefOut:
+    return FaultReportBriefOut(
+        report_id=r.id,
+        bike_id=r.bike_id,
+        issue=r.issue,
+        photo_url=photo_url(r.photo_url),
+        final_label=r.final_label,
+        ai_label=r.ai_label,
+        ai_confidence=r.ai_confidence,
+        label_source=r.label_source,
+    )
+
+
+def _dispatch_out(order: Dispatch, names: dict, driver_name: str | None, reports: list[Report] | None = None) -> DispatchOut:
+    reports = reports or []
     return DispatchOut(
         id=order.id,
         from_station_id=order.from_station_id,
@@ -46,7 +61,8 @@ def _dispatch_out(order: Dispatch, names: dict, driver_name: str | None, bike_id
         is_emergency=order.is_emergency,
         order_type=order.order_type,
         report_id=order.report_id,
-        bike_ids=bike_ids or [],
+        bike_ids=[r.bike_id for r in reports],
+        fault_reports=[_fault_report_out(r) for r in reports],
     )
 
 
@@ -75,8 +91,8 @@ def my_orders(
     for o in orders:
         station_ids.update([o.from_station_id, o.to_station_id])
     names = get_station_names(session, station_ids)
-    bike_ids_map = bike_ids_by_dispatch(session, orders)
-    return [_dispatch_out(o, names, driver.name, bike_ids_map.get(o.id)) for o in orders]
+    reports_map = reports_by_dispatch(session, orders)
+    return [_dispatch_out(o, names, driver.name, reports_map.get(o.id)) for o in orders]
 
 
 @router.get("/summary/today", response_model=DriverTodaySummaryOut)
@@ -277,8 +293,8 @@ def update_orders_batch(
     for o in orders:
         station_ids.update([o.from_station_id, o.to_station_id])
     names = get_station_names(session, station_ids)
-    bike_ids_map = bike_ids_by_dispatch(session, orders)
-    return [_dispatch_out(o, names, driver.name, bike_ids_map.get(o.id)) for o in orders]
+    reports_map = reports_by_dispatch(session, orders)
+    return [_dispatch_out(o, names, driver.name, reports_map.get(o.id)) for o in orders]
 
 
 @router.patch("/orders/{order_id}", response_model=DispatchOut)
@@ -310,5 +326,5 @@ def update_order(
     session.commit()
     session.refresh(order)
     names = get_station_names(session, [order.from_station_id, order.to_station_id])
-    bike_ids = bike_ids_by_dispatch(session, [order]).get(order.id)
-    return _dispatch_out(order, names, driver.name, bike_ids)
+    reports = reports_by_dispatch(session, [order]).get(order.id)
+    return _dispatch_out(order, names, driver.name, reports)

@@ -9,6 +9,7 @@ from schema.request import DispatchCreateRequest, ReportDispatchCreateRequest
 from schema.response import AccountOut, ReportOut, DispatchOut
 from serving.district import district_name
 from serving.report_matching import bike_ids_by_dispatch
+from serving.photo_store import photo_url
 from serving.station_lookup import get_station_names
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -171,7 +172,7 @@ def list_reports(
             reported_at=r.reported_at,
             dispatch_status=order.status if order else None,
             driver_name=driver_names.get(order.driver_id) if order and order.driver_id else None,
-            photo_url=r.photo_url,
+            photo_url=photo_url(r.photo_url),
             ai_label=r.ai_label,
             ai_confidence=r.ai_confidence,
             final_label=r.final_label,
