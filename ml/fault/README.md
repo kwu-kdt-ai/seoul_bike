@@ -31,6 +31,8 @@ ml/fault/data/            ← 사진은 git에 올리지 않음 (.gitignore)
 │   ├── lock/
 │   ├── basket/
 │   └── other/
+├── public_src/           ← 내려받은 공개 데이터 원본 (DelftBikes, Roboflow)
+├── public/               ← prepare_public.py가 만든 공개 사진 (종류별 폴더, 확인 뒤 Supabase train/에 올림)
 ├── split/                ← split.py가 만드는 학습용 폴더 (train, val, test 아래 같은 종류별 폴더)
 └── labels.csv            ← 사진마다 출처와 사용 조건 기록
 ```
@@ -91,3 +93,49 @@ python ml/fault/train.py --data ml/fault/data/split --out ml/fault/runs/v1
 - `labels.csv`: 새 사진 줄만 추가 (`source`는 이름이 `public`으로 시작하면 public, 아니면 self), 공개 이미지의 `license`는 직접 채우기
 - 끝나면 종류별 장수와 최소 120장, 목표 200장 기준을 보여 줌
 - `--dry-run`: 받지 않고 받을 장수와 건너뛸 까닭만 보기
+
+## 공개 사진 정리 스크립트 (`prepare_public.py`)
+
+> 직접 찍을 양을 줄이려고 공개 데이터 두 곳을 종류별 폴더로 정리 / 7종 라벨이 붙은 공개 데이터는 없음
+
+| 출처 | 고르는 사진 | 넣는 곳 |
+| --- | --- | --- |
+| DelftBikes 바퀴, 체인과 기어 케이스, 브레이크, 안장, 핸들 손상 | 부품 상자를 둘레까지 잘라내기 | tire, chain, brake, saddle, basket |
+| DelftBikes 페달 손상과 없음 | 부품 상자 잘라내기 (없음 = 페달 빠짐) | pedal |
+| DelftBikes 잠금장치 | 기본은 뺌 (따릉이 단말기와 모양 다름) | `--with-lock`일 때만 lock |
+| Roboflow 3곳 고장 사진 | 사진 전체를 `public/sort/`에 모은 뒤 손으로 나누기 | 대부분 other |
+
+- 파일 이름: `publicdelft<번호>_<부품>-<상태>.jpg`, `publicrf<프로젝트>0001_1.jpg`
+  - `download_train.py`가 source를 public으로 기록하고 이름을 바꾸지 않음
+  - `split.py`가 같은 자전거에서 자른 사진을 한 묶음으로 나눔
+- 종류당 최대 200장 (`--limit`), 긴 변 1024px로 줄여 저장, 48px보다 작은 부품 상자는 건너뜀
+- 잠금장치와 바구니는 공개 사진이 거의 없어 직접 촬영 필요
+
+```bash
+# DelftBikes (data.4tu.nl에서 DelftBikes.zip을 받아 public_src/delft/에 풀기)
+python ml/fault/prepare_public.py delft --images ml/fault/data/public_src/delft/<사진 폴더> --annotations ml/fault/data/public_src/delft/<주석 json> --inspect
+python ml/fault/prepare_public.py delft --images ... --annotations ... --dry-run
+python ml/fault/prepare_public.py delft --images ... --annotations ...
+
+# Roboflow (로그인 뒤 YOLOv8 형식, 증강 없는 버전으로 받아 public_src/rf/<프로젝트>/에 풀기)
+python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/broken-bike --project brokenbike
+python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/mangajin --project mangajin
+python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/broken-bicycle-2 --project brokenbicycle
+
+# Supabase train/에 올리고 download_train.py로 받은 뒤, labels.csv 공개 사진 줄에 사용 조건 채우기
+python ml/fault/prepare_public.py labels
+```
+
+- `--inspect`: DelftBikes 주석 모양, 부품 이름, 상태 값, 부품별 고장 종류를 보여 줌 (주석 형식이 달라도 읽도록 여러 형식 지원)
+
+### 공개 사진 출처
+
+| 출처 | 사용 조건 | 사용 방식 |
+| --- | --- | --- |
+| [DelftBikes](https://data.4tu.nl/datasets/c3d7e922-5777-4968-946e-e18c5fe99402/1) (O. S. Kayhan 외, 4TU.ResearchData, doi:10.4121/14866116) | CC BY-SA 4.0 | 부품 상자를 잘라 크기를 줄여 학습에 사용 |
+| [Broken Bike Detection](https://universe.roboflow.com/project-2nc9g/broken-bike-detection) (Roboflow Universe) | CC BY 4.0 | 크기를 줄여 학습에 사용 |
+| [망가진 자전거](https://universe.roboflow.com/ksj-l1zan/-qjk4k) (Roboflow Universe) | CC BY 4.0 | 크기를 줄여 학습에 사용 |
+| [broken bicycle 2](https://universe.roboflow.com/university-g5jnl/broken-bicycle-2) (Roboflow Universe) | CC BY 4.0 | 크기를 줄여 학습에 사용 |
+
+- 잘라낸 DelftBikes 사진을 다시 배포하면 CC BY-SA 4.0 그대로 (지금은 비공개 버킷에만 보관)
+- 공개 사진은 따릉이가 아닌 일반 자전거라 시험 점수가 실제보다 좋아 보일 수 있음 ⇒ 따릉이 사진이 모이면 시험 세트는 따릉이 사진만 쓰는 쪽 검토
