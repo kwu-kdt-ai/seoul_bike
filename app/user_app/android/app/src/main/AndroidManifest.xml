@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- 서버 호출 (릴리스 빌드에는 main 매니페스트에 꼭 있어야 함) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 카카오 지도 내 위치 (거절해도 지도는 그대로 씀) -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
         android:label="서울 바이크"
         android:name="${applicationName}"

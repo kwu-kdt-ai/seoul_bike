@@ -39,7 +39,7 @@ class _SeoulBikeDriverAppState extends State<SeoulBikeDriverApp> {
         appTitle: '서울 바이크 기사용',
         idLabel: '사번',
         wrongRoleMessage: '일반 회원은 서울 바이크 앱을, 관리자는 관리자 웹을 이용해 주세요.',
-        homeBuilder: (context, user, logout) => DriverHomeScreen(user: user, onLogout: logout),
+        homeBuilder: (context, user, logout) => DriverHomeScreen(user: user, client: _client, onLogout: logout),
       ),
     );
   }

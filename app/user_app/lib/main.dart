@@ -39,7 +39,7 @@ class _SeoulBikeUserAppState extends State<SeoulBikeUserApp> {
         appTitle: '서울 바이크',
         idLabel: '아이디',
         wrongRoleMessage: '기사와 관리자 계정은 기사 앱이나 관리자 웹을 이용해 주세요.',
-        homeBuilder: (context, user, logout) => UserHomeScreen(user: user, onLogout: logout),
+        homeBuilder: (context, user, logout) => UserHomeScreen(user: user, client: _client, onLogout: logout),
       ),
     );
   }

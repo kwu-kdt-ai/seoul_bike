@@ -54,4 +54,25 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000   # 에뮬레이터�
 | [kakao_maps_flutter](https://pub.dev/packages/kakao_maps_flutter) | 카카오맵 SDK v2 (네이티브) | 0.2.2 (2026-08) | 네이티브 방식이지만 사용자가 적고 버전이 아직 0.x |
 
 - 1순위 kakao_map_sdk, 기기에서 핀 성능이나 마커 처리가 부족하면 kakao_map_plugin으로
+
+## 지도 시험 화면 (#76)
+
+> kakao_map_sdk를 실제 폰에서 확인하는 임시 화면 / 두 앱 임시 홈의 **지도 시험** 버튼 / 실제 지도 화면(#60, #61)이 생기면 지우기
+
+```bash
+cd app/user_app                 # 또는 driver_app
+flutter run --dart-define=KAKAO_NATIVE_APP_KEY=<네이티브 앱 키>
+flutter build apk --release --dart-define=KAKAO_NATIVE_APP_KEY=<네이티브 앱 키>   # 릴리스 확인
+```
+
+- 실제 폰(ARM)에서만 지도가 뜸, PC 에뮬레이터(x86)는 지원하지 않음
+- 네이티브 앱 키는 저장소에 넣지 않고 실행할 때 넘기기
+- 화면에 보이는 것
+  - 지도 준비 시간, 대여소 수와 핀 수, 핀을 올리는 데 걸린 시간
+  - 키 해시 (복사 버튼, 카카오 콘솔 안드로이드 플랫폼에 등록)
+  - 일반 핀과 LOD 핀 전환, 내 위치 버튼
+  - 핀을 누르면 지금 대수와 1시간 뒤 예상 재고
+- 인증 실패는 화면 위에 코드로 표시 (401이면 키 해시, 403이면 콘솔의 카카오맵 사용 설정 확인)
+- 릴리스 빌드도 지금은 디버그 키로 서명하므로 키 해시가 같음 (배포용 서명 키를 만들면 그 해시도 등록)
+- 위치 권한(정밀, 대략)은 두 앱 매니페스트에, 릴리스 축소 예외 규칙은 `android/app/proguard-rules.pro`에 있음
 - 지도 위젯은 네이티브 앱 키가 있어야 화면에 떠서, 콘솔 설정과 함께 2주차 "지도와 이용 중" 작업에서 붙이기
