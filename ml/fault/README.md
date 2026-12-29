@@ -35,7 +35,9 @@ ml/fault/data/            ← 사진은 git에 올리지 않음 (.gitignore)
 └── labels.csv            ← 사진마다 출처와 사용 조건 기록
 ```
 
-- 사진 원본은 팀 공유 드라이브에 같은 구조로 보관하고, 학습할 때만 `ml/fault/data/raw/`로 내려받기
+- 사진 원본은 Supabase Storage 비공개 버킷 `report-photos`의 `train/<고장 종류>/`에 보관하고, 학습할 때만 `ml/fault/data/raw/`로 내려받기
+  - 앱 신고 사진은 서버가 `reports/연/월/`에 저장하므로 `train/`과 섞이지 않음
+  - 무료 요금제 저장 공간이 1GB라 긴 변 1024px 정도로 줄여서 올리기 (모델 입력은 224px)
 - `labels.csv` 칼럼: `file, label, source, license, taken_by, note`
   - `source`: `self`(직접 촬영), `public`(공개 이미지), `report`(서비스 신고 사진, 관리자가 고친 결과)
   - `license`: 공개 이미지만 사용 조건 적기 (상업적 이용 가능 여부와 상관없이 출처 표기 조건 확인)
@@ -64,6 +66,9 @@ ml/fault/data/            ← 사진은 git에 올리지 않음 (.gitignore)
 # 학습 전용 패키지 (서버 requirements에는 넣지 않음)
 pip install -r ml/fault/requirements.txt
 
+# 0) Supabase train/ 사진 내려받기 (서버와 같은 SUPABASE_S3_* 환경 변수 필요, 이미 받은 사진은 건너뜀)
+python ml/fault/download_train.py --taken-by 장수연
+
 # 1) 학습, 검증, 시험 나누기 (묶음 번호 기준, 8:1:1)
 python ml/fault/split.py --raw ml/fault/data/raw --out ml/fault/data/split
 
@@ -73,3 +78,16 @@ python ml/fault/train.py --data ml/fault/data/split --out ml/fault/runs/v1
 
 - 결과: `runs/v1/model.pt`, `runs/v1/metrics.json` (종류별 정확도, 혼동 행렬)
 - 사진이 모이기 전이라 1차 학습은 아직 돌리지 않음
+
+## 내려받기 스크립트 (`download_train.py`)
+
+- 받는 곳: `ml/fault/data/raw/<고장 종류>/`, 받은 목록은 `raw/.downloaded.json`
+- 건너뛰는 것: 고장 종류 목록에 없는 폴더, 사진이 아닌 파일, 이미 받은 사진
+- 같은 자전거 묶음
+  - 폰 사진 이름(`20261229_153012.jpg`)은 `_`를 `-`로 바꿈 (날짜가 묶음 번호로 읽히지 않게)
+  - 촬영 시각(EXIF)이 90초 안으로 이어지는 사진끼리 같은 묶음 번호(`t촬영시각_`)를 붙임 (`--gap`으로 조정)
+  - 이름이 이미 `b012_1.jpg`처럼 묶음 번호로 시작하면 그대로 둠
+  - 촬영 시각이 없으면 한 장이 한 묶음 ⇒ 사진을 줄일 때 촬영 정보가 남는 방식 쓰기
+- `labels.csv`: 새 사진 줄만 추가 (`source`는 이름이 `public`으로 시작하면 public, 아니면 self), 공개 이미지의 `license`는 직접 채우기
+- 끝나면 종류별 장수와 최소 120장, 목표 200장 기준을 보여 줌
+- `--dry-run`: 받지 않고 받을 장수와 건너뛸 까닭만 보기
