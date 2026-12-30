@@ -14,7 +14,7 @@
 실행 예
   python ml/fault/prepare_public.py delft --images DelftBikes/train --annotations DelftBikes/train_annotations.json --inspect
   python ml/fault/prepare_public.py delft --images DelftBikes/train --annotations DelftBikes/train_annotations.json --out ml/fault/data/public/delft --dry-run
-  python ml/fault/prepare_public.py rf --export broken-bike-detection.v9i.yolov8 --project broken-bike --out ml/fault/data/public/sort
+  python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/broken-bike-detection --project broken-bike-detection --out ml/fault/data/public/sort
   python ml/fault/prepare_public.py labels --labels ml/fault/data/labels.csv
 """
 import argparse
@@ -38,8 +38,8 @@ CROP_MARGIN = 0.25       # 부품 상자 둘레로 넓혀 자르는 비율 (주�
 
 LICENSES = {
     "publicdelft": "CC BY-SA 4.0 (DelftBikes, 4TU.ResearchData, doi:10.4121/14866116)",
-    "publicrfbrokenbike": "CC BY 4.0 (Roboflow Universe: project-2nc9g/broken-bike-detection)",
-    "publicrfmangajin": "CC BY 4.0 (Roboflow Universe: ksj-l1zan/-qjk4k)",
+    "publicrfbrokenbikedetection": "CC BY 4.0 (Roboflow Universe: project-2nc9g/broken-bike-detection)",
+    "publicrfbrokenbicycleksj": "CC BY 4.0 (Roboflow Universe: ksj-l1zan/-qjk4k)",
     "publicrfbrokenbicycle": "CC BY 4.0 (Roboflow Universe: university-g5jnl/broken-bicycle-2)",
 }
 
@@ -347,7 +347,7 @@ def main() -> None:
 
     r = sub.add_parser("rf", help="Roboflow YOLO 내보내기에서 고장 사진 모으기")
     r.add_argument("--export", required=True)
-    r.add_argument("--project", required=True, help="파일 이름에 붙일 이름: broken-bike, mangajin, broken-bicycle-2")
+    r.add_argument("--project", required=True, help="파일 이름에 붙일 이름 (폴더 이름과 같게): broken-bike-detection, broken-bicycle-ksj, broken-bicycle-2")
     r.add_argument("--out", default="ml/fault/data/public/sort")
     r.add_argument("--dry-run", action="store_true")
     r.set_defaults(func=cmd_rf)

@@ -106,6 +106,7 @@ python ml/fault/train.py --data ml/fault/data/split --out ml/fault/runs/v1
 | Roboflow 3곳 고장 사진 | 사진 전체를 `public/sort/`에 모은 뒤 손으로 나누기 | 대부분 other |
 
 - 파일 이름: `publicdelft<번호>_<부품>-<상태>.jpg`, `publicrf<프로젝트>0001_1.jpg`
+- Roboflow 폴더 이름: 프로젝트 이름을 영어 뜻 그대로 쓰고, 겹치면 올린 사람 이름을 붙임 (`broken-bicycle-ksj` = 망가진 자전거)
   - `download_train.py`가 source를 public으로 기록하고 이름을 바꾸지 않음
   - `split.py`가 같은 자전거에서 자른 사진을 한 묶음으로 나눔
 - 종류당 최대 200장 (`--limit`), 긴 변 1024px로 줄여 저장, 48px보다 작은 부품 상자는 건너뜀
@@ -118,9 +119,9 @@ python ml/fault/prepare_public.py delft --images ... --annotations ... --dry-run
 python ml/fault/prepare_public.py delft --images ... --annotations ...
 
 # Roboflow (로그인 뒤 YOLOv8 형식, 증강 없는 버전으로 받아 public_src/rf/<프로젝트>/에 풀기)
-python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/broken-bike --project brokenbike
-python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/mangajin --project mangajin
-python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/broken-bicycle-2 --project brokenbicycle
+python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/broken-bike-detection --project broken-bike-detection
+python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/broken-bicycle-ksj --project broken-bicycle-ksj
+python ml/fault/prepare_public.py rf --export ml/fault/data/public_src/rf/broken-bicycle-2 --project broken-bicycle-2
 
 # Supabase train/에 올리고 download_train.py로 받은 뒤, labels.csv 공개 사진 줄에 사용 조건 채우기
 python ml/fault/prepare_public.py labels
