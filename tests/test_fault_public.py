@@ -101,9 +101,9 @@ def test_rf_keeps_only_broken_class_and_shrinks(tmp_path):
         Image.new("RGB", (1600, 1200)).save(export / "train" / "images" / f"{i}.jpg")
         (export / "train" / "labels" / f"{i}.txt").write_text(f"{i % 2} 0.5 0.5 0.2 0.2\n")
     out = tmp_path / "sort"
-    cmd_rf(SimpleNamespace(export=str(export), project="broken-bike", out=str(out), dry_run=False))
-    files = sorted((out / "brokenbike").iterdir())
-    assert [f.name for f in files] == ["publicrfbrokenbike0001_1.jpg", "publicrfbrokenbike0002_1.jpg"]
+    cmd_rf(SimpleNamespace(export=str(export), project="broken-bike-detection", out=str(out), dry_run=False))
+    files = sorted((out / "brokenbikedetection").iterdir())
+    assert [f.name for f in files] == ["publicrfbrokenbikedetection0001_1.jpg", "publicrfbrokenbikedetection0002_1.jpg"]
     assert max(Image.open(files[0]).size) == 1024
     assert BUNDLE.match(files[0].name)
 
@@ -122,4 +122,7 @@ def test_labels_fill_only_public_rows(tmp_path):
     assert rows[0]["license"].startswith("CC BY-SA 4.0")
     assert "broken-bicycle-2" in rows[1]["license"]
     assert rows[2]["license"] == "" and rows[2]["source"] == "self"
-    assert license_for("publicrfbrokenbike0001_1.jpg").endswith("broken-bike-detection)")
+    assert license_for("publicrfbrokenbikedetection0001_1.jpg").endswith("broken-bike-detection)")
+    # 이름이 겹치는 두 프로젝트도 긴 쪽부터 맞춰 서로 섞이지 않음
+    assert "ksj-l1zan" in license_for("publicrfbrokenbicycleksj0001_1.jpg")
+    assert "broken-bicycle-2" in license_for("publicrfbrokenbicycle0001_1.jpg")
