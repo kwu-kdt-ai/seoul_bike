@@ -51,24 +51,30 @@
 .links i{width:1px;height:12px;background:#e5e7eb}
 .app-back,.app-bar,.app-head{display:none}
 @media (max-width:1199.98px){
-.tab-container,.role-card i,.role-card .role-card-desc,.form-container>.field-label{display:none!important}
-.role-card{min-height:48px;padding:0!important;border-radius:14px}
-.role-card-title{font-size:15px;font-weight:600!important}
+body:not(.is-login) .tab-container,body:not(.is-login) .role-card i,body:not(.is-login) .role-card .role-card-desc,body:not(.is-login) .form-container>.field-label{display:none!important}
+body:not(.is-login) .role-card{min-height:48px;padding:0!important;border-radius:14px}
+body:not(.is-login) .role-card-title{font-size:15px;font-weight:600!important}
 .form-container{margin-top:0!important;margin-bottom:0!important;justify-content:flex-start!important;max-width:none!important}
-/* 로그인: 앱과 같은 사진, 같은 로고 */
-body.is-login .right-panel{position:relative;padding:268px 48px 24px;background:linear-gradient(rgba(19,26,41,0),rgba(19,26,41,.1) 28%,rgba(19,26,41,.55) 42%,rgba(19,26,41,.6)),url(img/login-photo.jpg) 33% center/cover no-repeat!important}
-body.is-login .mobile-logo-bar{background:none!important;position:absolute!important;top:168px;padding:0!important}
-body.is-login .mobile-logo-img{height:80px!important;width:auto!important}
-body.is-login #main-title,body.is-login #main-subtitle{display:none}
+/* 로그인: 지금 웹의 흰 배경과 배치 그대로, 카카오와 구글 버튼만 더함 (수연 님 12/31) */
+body.is-login .right-panel{padding:88px 24px 24px;background:#fff!important}
+body.is-login .mobile-logo-bar{padding-top:32px!important;background:#fff}
 body.is-login .form-container>.row{margin-bottom:16px!important}
-body.is-login .social-note,body.is-login .or,body.is-login #group-district>label{color:#fff!important}
-body.is-login #group-id>label,body.is-login #group-pw>label{display:none}
-/* 고르지 않은 역할도 또렷하게: 흰 글자 600, 흰 테두리 */
-body.is-login .role-card{background:rgba(19,26,41,.55);border:1px solid #fff!important}
-body.is-login .role-card *{color:#fff!important}
-body.is-login .role-card.role-active{background:#fff}
-body.is-login .role-card.role-active *{color:#131a29!important}
-body.is-login .links:not([hidden]){display:flex;align-items:center;justify-content:center;color:#fff}
+/* 묶음 사이는 모두 16, 이름과 칸 사이 8, 글자색은 #131a29 하나 */
+body.is-login #main-title{margin-bottom:16px!important;font-size:22px;line-height:30px;color:#131a29}
+body.is-login .tab-container{margin-bottom:16px!important;border-radius:14px}
+body.is-login .tab-btn{padding:9px 0;border-radius:10px;font-size:15px;line-height:22px;color:#767676}
+body.is-login .tab-btn.tab-active{color:#131a29!important}
+body.is-login .form-container>.field-label,body.is-login .input-group-custom>label{display:block!important;margin-bottom:8px!important;font-size:15px;line-height:22px;font-weight:600!important;color:#131a29!important}
+body.is-login .input-group-custom{margin-bottom:16px!important}
+body.is-login #action-btn{margin-top:0!important}
+body.is-login .role-card{height:68px!important;padding:0!important}
+body.is-login .role-icon{font-size:20px!important;line-height:20px}
+body.is-login .role-icon::before{display:block;line-height:20px}
+body.is-login .role-card-title{font-size:13px;line-height:18px;font-weight:600!important}
+.role-card{border-radius:14px}
+.role-card:not(.role-active) .role-card-title,#selected-district,.app-head p{color:#131a29}
+#districtDropdown{font-weight:400}
+body.is-login #main-subtitle{display:none}
 /* 회원가입: 앱의 '입력하는 화면' 규칙과 같은 값 (디자인 시스템 README) */
 body:not(.is-login) .right-panel{padding:76px 24px 101px;background:#fff!important}
 body:not(.is-login) .mobile-logo-bar,body:not(.is-login) #main-title,body:not(.is-login) #main-subtitle{display:none!important}
