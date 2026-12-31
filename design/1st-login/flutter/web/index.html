@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <title>따릉이 로그인 화면 미리보기</title>
+  <meta name="claude:search" content="따릉이 앱의 시작 화면, 로그인, 회원가입 디자인을 휴대폰 틀 안에서 눌러보는 미리보기. 시민 앱과 기사 앱을 골라 볼 수 있고, 입력한 내용은 보내지 않는다. 초록색 버튼과 흰 바탕의 앱 시안, 프로토타입.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; background: #eef0f2; color: #131a29; font: 16px/1.5 sans-serif; }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <p id="loading">미리보기를 불러오는 중이에요. 처음에는 조금 걸릴 수 있어요.</p>
+  <script>
+    window.addEventListener('flutter-first-frame', () => document.getElementById('loading').remove());
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
