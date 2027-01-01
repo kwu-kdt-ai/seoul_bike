@@ -18,22 +18,26 @@ void main() {
   testWidgets('저장된 로그인 정보가 없으면 로그인 화면', (tester) async {
     final tokens = MemoryTokenStore();
     final client = fakeApiClient(FakeServer({}), tokens);
-    await tester.pumpWidget(SeoulBikeDriverApp(tokens: tokens, client: client));
+    await tester.pumpWidget(SeoulBikeDriverApp(tokens: tokens, client: client, preloadImages: false));
     await tester.pumpAndSettle();
 
-    expect(find.text('로그인'), findsWidgets);
-    expect(find.text('사번'), findsOneWidget);
+    expect(find.text('로그인'), findsOneWidget);
+    expect(find.text('사번을 입력해주세요'), findsOneWidget);
+    expect(find.text('카카오 로그인'), findsOneWidget);
   });
 
   testWidgets('로그인하면 홈 화면으로', (tester) async {
     final tokens = MemoryTokenStore();
     final server = FakeServer({'POST /auth/login': (req) => (200, _login('driver'))});
-    await tester.pumpWidget(SeoulBikeDriverApp(tokens: tokens, client: fakeApiClient(server, tokens)));
+    await tester.pumpWidget(
+      SeoulBikeDriverApp(tokens: tokens, client: fakeApiClient(server, tokens), preloadImages: false),
+    );
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).at(0), 'tester');
     await tester.enterText(find.byType(TextField).at(1), 'pw');
-    await tester.tap(find.widgetWithText(FilledButton, '로그인'));
+    await tester.ensureVisible(find.text('로그인'));
+    await tester.tap(find.text('로그인'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('수연'), findsOneWidget);
@@ -41,12 +45,34 @@ void main() {
     expect(tokens.accessToken, 'a1');
   });
 
+  testWidgets('로그인이 틀리면 서버 문구를 칸 아래에 보여 줌', (tester) async {
+    final tokens = MemoryTokenStore();
+    final server = FakeServer({
+      'POST /auth/login': (req) => (401, {'detail': '아이디, 비밀번호 또는 접속 권한이 일치하지 않습니다.'}),
+    });
+    await tester.pumpWidget(
+      SeoulBikeDriverApp(tokens: tokens, client: fakeApiClient(server, tokens), preloadImages: false),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'tester');
+    await tester.enterText(find.byType(TextField).at(1), 'wrong');
+    await tester.ensureVisible(find.text('로그인'));
+    await tester.tap(find.text('로그인'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('아이디, 비밀번호 또는 접속 권한이 일치하지 않습니다.'), findsOneWidget);
+    expect(tokens.accessToken, isNull);
+  });
+
   testWidgets('다른 역할 계정은 안내 화면', (tester) async {
     final tokens = MemoryTokenStore()..accessToken = 'a1';
     final server = FakeServer({
       'GET /auth/me': (req) => (200, {'id': 7, 'name': '수연', 'role': 'user'}),
     });
-    await tester.pumpWidget(SeoulBikeDriverApp(tokens: tokens, client: fakeApiClient(server, tokens)));
+    await tester.pumpWidget(
+      SeoulBikeDriverApp(tokens: tokens, client: fakeApiClient(server, tokens), preloadImages: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.textContaining('일반 회원은'), findsOneWidget);

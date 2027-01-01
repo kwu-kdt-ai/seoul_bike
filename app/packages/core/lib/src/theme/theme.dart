@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
@@ -58,6 +59,19 @@ ThemeData buildSbTheme() {
       focusedBorder: inputBorder.copyWith(borderSide: const BorderSide(color: SbColors.accent, width: 1.5)),
       errorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: SbColors.danger)),
       focusedErrorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: SbColors.danger, width: 1.5)),
+    ),
+  );
+}
+
+/// 사진을 상태 표시줄과 아래 막대 뒤까지 채우기 (1차 디자인) / main에서 runApp 전에 부르기
+void sbUseEdgeToEdge() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Color(0x00000000),
+      systemNavigationBarColor: Color(0x00000000),
+      systemNavigationBarContrastEnforced: false,
     ),
   );
 }
