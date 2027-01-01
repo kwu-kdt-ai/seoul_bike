@@ -135,12 +135,7 @@ class _SymbolLabel extends StatelessWidget {
 
 /// 모든 버튼의 공통 모양. onPressed가 없으면 회색 바탕의 누를 수 없는 버튼.
 class _SbButtonBase extends StatefulWidget {
-  const _SbButtonBase({
-    required this.onPressed,
-    required this.background,
-    required this.child,
-    this.border,
-  });
+  const _SbButtonBase({required this.onPressed, required this.background, required this.child, this.border});
 
   final VoidCallback? onPressed;
   final Color background;

@@ -19,8 +19,7 @@ class SbSplashScreen extends StatefulWidget {
 
   /// 사진과 로고를 미리 읽어 두는 일 (로그인 화면이 열리자마자 사진이 보임)
   static List<SbStartupTask> get imageTasks => [
-    for (final image in SbImages.all)
-      (context) => precacheImage(AssetImage(image, package: SbImages.package), context),
+    for (final image in SbImages.all) (context) => precacheImage(AssetImage(image, package: SbImages.package), context),
   ];
 
   @override
