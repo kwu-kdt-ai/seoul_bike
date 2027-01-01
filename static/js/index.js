@@ -364,3 +364,62 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 });
+
+// ==========================================================================
+// 1차 디자인 (#38): 비밀번호 눈 버튼, 역할별 카카오와 구글 버튼 배치
+// ==========================================================================
+
+// 비밀번호 눈: 가려져 있으면 빗금 친 눈, 누르면 비밀번호가 보이고 그냥 눈이 된다.
+for (const id of ['empPw', 'empPwConfirm']) {
+    const input = document.getElementById(id);
+    const box = document.createElement('div');
+    const eye = document.createElement('button');
+    box.className = 'pw-box';
+    input.before(box);
+    box.append(input, eye);
+    eye.type = 'button';
+    eye.className = 'pw-eye';
+    const draw = () => {
+        const hidden = input.type === 'password';
+        eye.innerHTML = `<i class="bi bi-eye${hidden ? '-slash' : ''}"></i>`;
+        eye.setAttribute('aria-label', hidden ? '비밀번호 보기' : '비밀번호 숨기기');
+    };
+    eye.onclick = () => {
+        input.type = input.type === 'password' ? 'text' : 'password';
+        draw();
+    };
+    draw();
+}
+
+// 일반 회원: 카카오, 구글 > 또는 > 아이디 로그인 > 찾기와 회원가입
+// 기사: 사번 로그인 > 또는 > 카카오, 구글 > 안내 / 관리자: 사번 로그인만
+// 관리자나 기사를 고르면 제목 아래에 "부여받은 계정 정보로 로그인" 문구가 보인다 (body.is-staff)
+{
+    const baseUpdateFormVisibility = updateFormVisibility;
+    const byId = (id) => document.getElementById(id);
+    const links = document.querySelector('.links');
+    updateFormVisibility = function () {
+        baseUpdateFormVisibility();
+        const login = currentTab === 'login';
+        const user = currentRole === '일반 회원';
+        const driver = currentRole === '기사';
+        const social = login && currentRole !== '관리자';
+        document.body.classList.toggle('is-login', login);
+        document.body.classList.toggle('is-staff', !user);
+        links.hidden = !user;
+        byId('social-area').hidden = byId('social-or').hidden = !social;
+        byId('social-or').style.display = social ? '' : 'none';
+        byId('social-note').hidden = !driver;
+        if (user) byId('group-name').before(byId('social-area'), byId('social-or'));
+        else links.after(byId('social-or'), byId('social-area'));
+    };
+    updateFormVisibility();
+}
+
+// 카카오, 구글 로그인은 콘솔 설정(#59) 전이라 앱과 같이 준비 중 안내만 보여 준다
+document.querySelectorAll('#social-area .social').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const idMeans = currentRole === '기사' ? '사번으로' : '아이디로';
+        alert(`${btn.dataset.provider} 로그인은 준비 중이에요. ${idMeans} 로그인해주세요.`);
+    });
+});
