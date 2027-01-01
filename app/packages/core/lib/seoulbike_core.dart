@@ -19,5 +19,7 @@ export 'src/screens/session_gate.dart';
 export 'src/theme/theme.dart';
 export 'src/theme/tokens.dart';
 export 'src/widgets/buttons.dart';
+export 'src/widgets/form_page.dart';
+export 'src/widgets/photo.dart';
 export 'src/widgets/stock_badge.dart';
 export 'src/widgets/text_field.dart';
