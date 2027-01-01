@@ -83,6 +83,7 @@ class _SbTextFieldState extends State<SbTextField> {
   Widget build(BuildContext context) {
     final error = widget.errorText;
     final hasError = error != null;
+    final message = error != null && error.isNotEmpty ? error : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -127,15 +128,15 @@ class _SbTextFieldState extends State<SbTextField> {
                 child: Padding(
                   // 칸에서 8, 다음 칸까지 24. 한 줄이면 버튼 높이 48과 같고, 두 줄이면 다음 칸만 내려감
                   padding: const EdgeInsets.only(top: SbSpace.s, bottom: SbSpace.xxl),
-                  child: hasError && error.isNotEmpty ? SbErrorLine(error) : const SizedBox.shrink(),
+                  child: message != null ? SbErrorLine(message) : const SizedBox.shrink(),
                 ),
               ),
               widget.below!,
             ],
           )
-        else if (hasError && error.isNotEmpty) ...[
+        else if (message != null) ...[
           const SizedBox(height: SbSpace.s),
-          SbErrorLine(error),
+          SbErrorLine(message),
         ],
       ],
     );
