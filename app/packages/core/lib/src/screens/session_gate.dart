@@ -6,6 +6,7 @@ import '../api/auth_api.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'login_screen.dart';
+import 'splash_screen.dart';
 
 /// 로그인한 사람 정보 (홈 화면에 넘김)
 class SbUser {
@@ -18,68 +19,67 @@ class SbUser {
 }
 
 /// 앱 시작 흐름 (디자인 가이드 6-2, 6-8)
-/// 저장된 로그인 정보 확인 ⇒ 있으면 홈, 없거나 만료면 로그인 화면, 다른 역할이면 안내 화면
+/// 시작 화면에서 사진을 읽고 저장된 로그인 정보를 확인 ⇒ 있으면 홈, 없거나 만료면 로그인, 다른 역할이면 안내 화면
 class SbSessionGate extends StatefulWidget {
   const SbSessionGate({
     super.key,
     required this.client,
     required this.role,
-    required this.appTitle,
     required this.idLabel,
+    required this.appVersion,
     required this.wrongRoleMessage,
     required this.homeBuilder,
+    this.preloadImages = true,
   });
 
   final ApiClient client;
 
   /// 이 앱이 받는 역할 (user 또는 driver)
   final String role;
-  final String appTitle;
   final String idLabel;
+  final String appVersion;
   final String wrongRoleMessage;
   final Widget Function(BuildContext context, SbUser user, VoidCallback logout) homeBuilder;
+
+  /// 시작 화면에서 사진을 미리 읽을지 (위젯 테스트에서는 그림을 읽지 않으므로 false)
+  final bool preloadImages;
 
   @override
   State<SbSessionGate> createState() => SbSessionGateState();
 }
 
-enum _Stage { checking, loggedOut, wrongRole, loggedIn }
+enum _Stage { starting, loggedOut, wrongRole, loggedIn }
 
 class SbSessionGateState extends State<SbSessionGate> {
   late final AuthApi _auth = AuthApi(widget.client);
-  _Stage _stage = _Stage.checking;
-  SbUser? _user;
+  _Stage _stage = _Stage.starting;
 
-  @override
-  void initState() {
-    super.initState();
-    _restore();
-  }
+  /// 시작 화면이 끝나면 갈 곳 (저장된 로그인 확인 결과)
+  _Stage _afterStart = _Stage.loggedOut;
+  SbUser? _user;
 
   /// ApiClient의 onSessionExpired에서 부르면 로그인 화면으로 돌아감
   void sessionExpired() {
-    if (mounted) setState(() => _stage = _Stage.loggedOut);
+    if (mounted && _stage != _Stage.starting) setState(() => _stage = _Stage.loggedOut);
   }
 
-  Future<void> _restore() async {
+  /// 시작 화면의 할 일 하나: 저장된 토큰으로 내 정보 확인
+  Future<void> _restore(BuildContext _) async {
     final token = await widget.client.tokens.readAccessToken();
-    if (token == null) {
-      setState(() => _stage = _Stage.loggedOut);
-      return;
-    }
+    if (token == null) return;
     try {
       final me = await _auth.me();
-      _enter(
-        SbUser(
-          id: me['id'] as int,
-          name: me['name'] as String,
-          role: me['role'] as String,
-          districtName: me['district_name'] as String?,
-        ),
+      final user = SbUser(
+        id: me['id'] as int,
+        name: me['name'] as String,
+        role: me['role'] as String,
+        districtName: me['district_name'] as String?,
       );
+      _user = user;
+      _afterStart = user.role == widget.role ? _Stage.loggedIn : _Stage.wrongRole;
     } on ApiException {
       // 만료(재발급도 실패)나 인터넷 끊김 ⇒ 로그인 화면에서 다시 시도
-      if (mounted) setState(() => _stage = _Stage.loggedOut);
+      _afterStart = _Stage.loggedOut;
     }
   }
 
@@ -98,17 +98,27 @@ class SbSessionGateState extends State<SbSessionGate> {
 
   @override
   Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    // 시작 화면에서 로그인으로 넘어갈 때 옆으로 밀지 않고 부드럽게 바뀜
+    return AnimatedSwitcher(
+      duration: still ? Duration.zero : const Duration(milliseconds: 280),
+      child: KeyedSubtree(key: ValueKey(_stage), child: _screen(context)),
+    );
+  }
+
+  Widget _screen(BuildContext context) {
     switch (_stage) {
-      case _Stage.checking:
-        return const Scaffold(
-          body: Center(child: CircularProgressIndicator(color: SbColors.accent)),
+      case _Stage.starting:
+        return SbSplashScreen(
+          tasks: [if (widget.preloadImages) ...SbSplashScreen.imageTasks, _restore],
+          onDone: () => setState(() => _stage = _afterStart),
         );
       case _Stage.loggedOut:
         return SbLoginScreen(
           authApi: _auth,
           role: widget.role,
-          appTitle: widget.appTitle,
           idLabel: widget.idLabel,
+          appVersion: widget.appVersion,
           onLoggedIn: (s) => _enter(SbUser(id: s.userId, name: s.name, role: s.role, districtName: s.districtName)),
         );
       case _Stage.wrongRole:

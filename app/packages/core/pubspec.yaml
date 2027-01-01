@@ -23,7 +23,12 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # 1차 디자인(#38) 그림: 시작 화면과 로그인 사진, 팀 로고, 카카오와 구글 심볼
+  assets:
+    - assets/images/
+
   # 디자인 가이드 7장: Pretendard 하나, 굵기 400 / 600 / 700 (SIL OFL, fonts/Pretendard-LICENSE.txt)
+  # 아이콘은 지금 웹과 같은 Bootstrap Icons (MIT, fonts/BootstrapIcons-LICENSE.txt)
   fonts:
     - family: Pretendard
       fonts:
@@ -33,3 +38,6 @@ flutter:
           weight: 600
         - asset: fonts/Pretendard-Bold.otf
           weight: 700
+    - family: BootstrapIcons
+      fonts:
+        - asset: fonts/BootstrapIcons.ttf
