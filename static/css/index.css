@@ -535,3 +535,8 @@ body:not(.is-login) #group-terms .terms-label-text::after{content:"";position:ab
 body:not(.is-login) #action-btn{position:fixed;left:24px;bottom:16px;width:calc(100% - 48px)!important;margin:0!important;z-index:1035}
 body:not(.is-login) .form-container::after{content:"";position:fixed;inset:auto 0 0;height:77px;border-top:1px solid #e5e7eb;background:#fff;z-index:1034}
 }
+/* PC: 일반 회원 로그인에는 안내 문구를 빼고, 탭까지는 문구가 있을 때와 같은 16 (지혜 1/2) */
+@media (min-width:1200px){
+body.is-login:not(.is-staff) #main-subtitle{display:none}
+body.is-login:not(.is-staff) #main-title{margin-bottom:16px!important}
+}
