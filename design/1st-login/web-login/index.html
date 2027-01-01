@@ -75,6 +75,25 @@ body.is-login .role-card-title{font-size:13px;line-height:18px;font-weight:600!i
 .role-card:not(.role-active) .role-card-title,#selected-district,.app-head p{color:#131a29}
 #districtDropdown{font-weight:400}
 body.is-login #main-subtitle{display:none}
+/* 관리자, 기사를 고르면 제목 옆에 안내 문구. 같은 줄이라 아래가 밀리지 않는다 (수연 님 1/1) */
+body.is-login.is-staff #main-subtitle{display:block;margin:-37px 0 19px 65px!important;font-size:13px!important;line-height:18px;color:#767676!important}
+body.is-login .tab-container{margin-bottom:16px!important;border-radius:14px}
+body.is-login .tab-btn{padding:9px 0;border-radius:10px;font-size:15px;line-height:22px;color:#767676}
+body.is-login .tab-btn.tab-active{color:#131a29!important}
+body.is-login .form-container>.field-label,body.is-login .input-group-custom>label{display:block!important;margin-bottom:8px!important;font-size:15px;line-height:22px;font-weight:600!important;color:#131a29!important}
+body.is-login .input-group-custom{margin-bottom:16px!important}
+body.is-login #action-btn{margin-top:0!important}
+body.is-login .role-card{height:68px!important;padding:0!important}
+body.is-login .role-icon{font-size:20px!important;line-height:20px}
+body.is-login .role-icon::before{display:block;line-height:20px}
+body.is-login .role-card-title{font-size:13px;line-height:18px;font-weight:600!important}
+.role-card{border-radius:14px}
+.role-card:not(.role-active) .role-card-title,#selected-district,.app-head p{color:#131a29}
+#districtDropdown{font-weight:400}
+body.is-login #main-subtitle{display:none}
+/* 관리자, 기사를 고르면 제목 옆에 안내 문구. 같은 줄이라 아래가 밀리지 않는다 (수연 님 1/1) */
+body.is-login #main-title{display:inline-block;margin-right:4px}
+body.is-login.is-staff #main-subtitle{display:inline;font-size:13px!important;line-height:18px;color:#767676!important}
 /* 회원가입: 앱의 '입력하는 화면' 규칙과 같은 값 (디자인 시스템 README) */
 body:not(.is-login) .right-panel{padding:76px 24px 101px;background:#fff!important}
 body:not(.is-login) .mobile-logo-bar,body:not(.is-login) #main-title,body:not(.is-login) #main-subtitle{display:none!important}
@@ -314,7 +333,7 @@ const draw=()=>{const h=i.type==='password';b.innerHTML=`<i class="bi bi-eye${h?
 {const base=updateFormVisibility,$=i=>document.getElementById(i),links=document.querySelector('.links');
 updateFormVisibility=function(){base();
 const login=currentTab==='login',user=currentRole==='일반 회원',driver=currentRole==='기사',social=login&&currentRole!=='관리자';
-document.body.classList.toggle('is-login',login);
+document.body.classList.toggle('is-login',login);document.body.classList.toggle('is-staff',!user);
 links.hidden=!user;
 $('social-area').hidden=$('social-or').hidden=!social;$('social-or').style.display=social?'':'none';
 $('social-note').hidden=!driver;
