@@ -6,12 +6,12 @@
 
 | 폴더 | 패키지 | 안드로이드 패키지 이름 | 내용 |
 | --- | --- | --- | --- |
-| `packages/core` | `seoulbike_core` | 해당 없음 | 디자인 토큰, 테마, API 클라이언트, 토큰 저장, 공통 컴포넌트, 임시 로그인 화면 |
+| `packages/core` | `seoulbike_core` | 해당 없음 | 디자인 토큰, 테마, API 클라이언트, 토큰 저장, 공통 컴포넌트, 시작과 로그인 화면 |
 | `user_app` | `seoulbike_user` | `com.kwukdt.seoulbike` | 사용자 앱 |
 | `driver_app` | `seoulbike_driver` | `com.kwukdt.seoulbike.driver` | 기사 앱 |
 
 - 안드로이드 패키지 이름은 카카오 키 해시, 구글 OAuth 클라이언트 등록에 쓰이므로 바꾸지 않기
-- 화면은 디자인 가이드 7장 값(`SbColors`, `SbText`, `SbSpace`, `SbRadius`)과 공통 컴포넌트만 사용
+- 화면은 디자인 가이드 7장 값(`SbColors`, `SbText`, `SbSpace`, `SbRadius`, `SbIcons`, `SbImages`)과 공통 컴포넌트만 사용
 
 ## 처음 실행
 
@@ -40,8 +40,26 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000   # 에뮬레이터�
   - `StationApi`: 지도 목록, 상세, 예상 재고, 가까운 대여소, 즐겨찾기, 대여와 반납
   - `ReportApi`: 고장 사진 올리기와 AI 판별, 신고 접수
   - `DriverApi`: 지시서 목록, 오늘 작업 요약, 최단 경로, 시작과 완료
-- 공통 컴포넌트: 주 버튼, 보조 버튼, 위험 버튼, 입력 칸, 재고 상태 배지 (1차 디자인이 오면 모양 맞추기)
-- 앱 시작 흐름 `SbSessionGate`: 저장된 로그인 정보 확인 ⇒ 홈, 로그인 화면, 다른 역할 안내 화면 중 하나
+- 공통 컴포넌트: 주 버튼, 보조 버튼, 위험 버튼, 카카오 버튼, 구글 버튼, 입력 칸, 비밀번호 조건 줄, 입력 화면 틀, 재고 상태 배지
+- 앱 시작 흐름 `SbSessionGate`: 시작 화면에서 사진과 저장된 로그인 정보 확인 ⇒ 홈, 로그인 화면, 다른 역할 안내 화면 중 하나
+
+## 1차 디자인 (#38, #86)
+
+> 원본은 `design/1st-login` 브랜치 (develop에는 합치지 않음)
+
+| 화면 | 사용자 앱 | 기사 앱 |
+| --- | --- | --- |
+| 시작 화면 | 맑은 사진, 로고, 문구, 실제로 불러온 만큼 차는 진행 막대 | 같음 |
+| 로그인 | 카카오, 구글 ⇒ 아이디 로그인 ⇒ 아이디 찾기, 비밀번호 찾기, 회원가입 | 사번 로그인 ⇒ 카카오, 구글 ⇒ 연결 안내 |
+| 회원가입, 찾기 | 서버 API 연결, 오류와 안내는 서버 문구 그대로 | 없음 |
+| 앱 아이콘 | SEOUL / BIKE 두 줄 | SEOUL BIKE / DRIVER |
+
+- 시작 화면에 할 일을 더하려면 `SbSessionGate`의 `tasks`에 넣기 (끝날 때마다 막대가 그만큼 참)
+- 카카오, 구글 버튼은 콘솔 설정(#59) 전이라 누르면 준비 중 안내만 보여 줌
+- 사진은 상태 표시줄 뒤까지 채움 (`main`에서 `sbUseEdgeToEdge()`)
+- 알림 아이콘은 `@drawable/ic_stat_notify` (두 앱 같은 흰색 로고)
+- 위젯 테스트는 앱에 `preloadImages: false`를 넘겨 시작 화면에서 사진을 읽지 않음
+- 로그인 화면의 앱 버전은 각 앱 `main.dart`의 `appVersion` (pubspec.yaml의 version과 같게 올리기)
 
 ## 카카오 지도 패키지 후보
 
