@@ -9,8 +9,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons CDN -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Pretendard 글꼴 (다른 페이지와 같은 CDN) -->
+    <link rel="stylesheet" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
     <!-- 커스텀 CSS 호출 -->
-    <link rel="stylesheet" href="css/index.css?v=20260728b" />
+    <link rel="stylesheet" href="css/index.css?v=20270102" />
 </head>
 <body class="vw-100 vh-100 overflow-hidden m-0 p-0">
     <!--
@@ -67,6 +69,9 @@
             <div class="col-12 col-xl-6 d-flex align-items-center justify-content-center h-100 bg-white right-panel">
 
                 <!-- 모바일 전용 상단 로고 (탭 전환과 무관하게 항상 상단 중앙에 고정, 스크롤 시 js/index.js가 숨김 처리) -->
+                <!-- 휴대폰 회원가입의 맨 위 줄: 뒤로 화살표와 가운데 제목 (PC와 로그인 탭에서는 안 보임) -->
+                <button type="button" class="app-back" aria-label="뒤로" onclick="document.getElementById('tab-login').click()"><i class="bi bi-chevron-left"></i></button>
+                <div class="app-bar">회원가입</div>
                 <div class="mobile-logo-bar d-xl-none">
                     <a href="index.html" class="mobile-logo-link">
                         <img src="img/logo-icon.png" alt="따릉이 공식 로고" class="mobile-logo-img">
@@ -74,6 +79,9 @@
                 </div>
 
                 <div class="form-container">
+
+                    <!-- 휴대폰 회원가입의 머리: 앱과 같은 로고, 제목, 설명 (PC에서는 안 보임) -->
+                    <div class="app-head"><img src="img/logo-icon.png" alt=""><h2>회원정보 입력</h2><p>가입에 필요한 정보를 입력해주세요.</p></div>
 
                     <!-- 폼 제목/부제목: switchTab()에서 탭에 맞춰 텍스트를 갱신 -->
                     <h2 class="fw-bold mb-1" id="main-title">로그인</h2>
@@ -179,6 +187,17 @@
                     <button class="btn btn-ttareungi w-100 fw-bold rounded-3 mt-1" id="action-btn">
                         <i class="bi bi-box-arrow-in-right me-2 text-white"></i>로그인
                     </button>
+
+                    <!-- 찾기와 회원가입 줄 (웹에 찾기 화면이 아직 없어 지금은 숨김) -->
+                    <div class="links"><button type="button">아이디 찾기</button><i></i><button type="button">비밀번호 찾기</button><i></i><button type="button" class="join" onclick="document.getElementById('tab-signup').click()">회원가입</button></div>
+
+                    <!-- 카카오, 구글 로그인 (일반 회원과 기사 로그인 탭에서만, 순서는 js/index.js가 역할에 맞춰 바꿈) -->
+                    <div class="or" id="social-or">또는</div>
+                    <div id="social-area">
+                        <button type="button" class="social kakao" data-provider="카카오"><img src="img/kakao.png" alt="">카카오 로그인</button>
+                        <button type="button" class="social google" data-provider="구글"><img src="img/google.png" alt="">Google 계정으로 로그인</button>
+                        <p class="social-note" id="social-note">설정에서 계정을 연결한 기사님만 쓸 수 있어요</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -191,6 +210,6 @@
     <script src="js/api.js"></script>
 
     <!-- 메인 로직 스크립트 로드 -->
-    <script src="js/index.js"></script>
+    <script src="js/index.js?v=20270102"></script>
 </body>
 </html>
