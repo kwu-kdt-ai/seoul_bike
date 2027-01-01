@@ -75,8 +75,10 @@ body.is-login .role-card-title{font-size:13px;line-height:18px;font-weight:600!i
 .role-card:not(.role-active) .role-card-title,#selected-district,.app-head p{color:#131a29}
 #districtDropdown{font-weight:400}
 body.is-login #main-subtitle{display:none}
-/* 관리자, 기사를 고르면 제목 옆에 안내 문구. 같은 줄이라 아래가 밀리지 않는다 (수연 님 1/1) */
-body.is-login.is-staff #main-subtitle{display:block;margin:-37px 0 19px 65px!important;font-size:13px!important;line-height:18px;color:#767676!important}
+/* 관리자, 기사를 고르면 제목 바로 아래에 안내 문구 (수연 님 1/1). 제목과 문구는 한 묶음이라 4, 탭은 새 묶음이라 24 */
+body.is-login #main-title{margin-bottom:24px!important}
+body.is-login.is-staff #main-title{margin-bottom:4px!important}
+body.is-login.is-staff #main-subtitle{display:block;margin-bottom:24px!important;line-height:20px}
 body.is-login .tab-container{margin-bottom:16px!important;border-radius:14px}
 body.is-login .tab-btn{padding:9px 0;border-radius:10px;font-size:15px;line-height:22px;color:#767676}
 body.is-login .tab-btn.tab-active{color:#131a29!important}
@@ -91,9 +93,9 @@ body.is-login .role-card-title{font-size:13px;line-height:18px;font-weight:600!i
 .role-card:not(.role-active) .role-card-title,#selected-district,.app-head p{color:#131a29}
 #districtDropdown{font-weight:400}
 body.is-login #main-subtitle{display:none}
-/* 관리자, 기사를 고르면 제목 옆에 안내 문구. 같은 줄이라 아래가 밀리지 않는다 (수연 님 1/1) */
-body.is-login #main-title{display:inline-block;margin-right:4px}
-body.is-login.is-staff #main-subtitle{display:inline;font-size:13px!important;line-height:18px;color:#767676!important}
+/* 관리자, 기사를 고르면 제목 아래에 안내 문구 (수연 님 1/1). 크기와 간격은 원래 웹 그대로 */
+body.is-login.is-staff #main-title{margin-bottom:4px!important}
+body.is-login.is-staff #main-subtitle{display:block}
 /* 회원가입: 앱의 '입력하는 화면' 규칙과 같은 값 (디자인 시스템 README) */
 body:not(.is-login) .right-panel{padding:76px 24px 101px;background:#fff!important}
 body:not(.is-login) .mobile-logo-bar,body:not(.is-login) #main-title,body:not(.is-login) #main-subtitle{display:none!important}
