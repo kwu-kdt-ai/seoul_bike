@@ -25,7 +25,11 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000   # 에뮬레이터�
 ```
 
 - Flutter 3.50 이상 (Material 위젯이 `material_ui` 패키지로 나뉜 버전)
-- 검사: `app` 폴더에서 `flutter analyze`, `flutter test packages/core user_app driver_app`
+- 검사: `app` 폴더에서 `flutter analyze`, 테스트는 폴더마다 따로 실행 (공통 패키지 그림이 각 폴더에서만 묶임)
+
+```bash
+for d in packages/core user_app driver_app; do (cd $d && flutter test); done
+```
 
 ## 공통 패키지
 
