@@ -40,7 +40,7 @@ for d in packages/core user_app driver_app; do (cd $d && flutter test); done
   - 재발급도 실패하면 토큰을 지우고 로그인 화면으로
 - 토큰 저장: `flutter_secure_storage` (안드로이드 키스토어 암호화)
 - 기능별 API (서버 응답과 같은 칸 이름의 Dart 모델로 돌려줌)
-  - `AuthApi`: 로그인, 회원가입, 아이디 찾기, 비밀번호 찾기 (인증번호 요청과 확인)
+  - `AuthApi`: 로그인, 카카오와 구글 로그인, 소셜 계정 연결, 회원가입, 아이디 찾기, 비밀번호 찾기 (인증번호 요청과 확인)
   - `StationApi`: 지도 목록, 상세, 예상 재고, 가까운 대여소, 즐겨찾기, 대여와 반납
   - `ReportApi`: 고장 사진 올리기와 AI 판별, 신고 접수
   - `DriverApi`: 지시서 목록, 오늘 작업 요약, 최단 경로, 시작과 완료
@@ -59,11 +59,92 @@ for d in packages/core user_app driver_app; do (cd $d && flutter test); done
 | 앱 아이콘 | SEOUL / BIKE 두 줄 | SEOUL BIKE / DRIVER |
 
 - 시작 화면에 할 일을 더하려면 `SbSessionGate`의 `tasks`에 넣기 (끝날 때마다 막대가 그만큼 참)
-- 카카오, 구글 버튼은 콘솔 설정(#59) 전이라 누르면 준비 중 안내만 보여 줌
+- 카카오, 구글 버튼은 실제 SDK 로그인과 연결됨 (아래 "카카오와 구글 로그인")
 - 사진은 상태 표시줄 뒤까지 채움 (`main`에서 `sbUseEdgeToEdge()`)
 - 알림 아이콘은 `@drawable/ic_stat_notify` (두 앱 같은 흰색 로고)
 - 위젯 테스트는 앱에 `preloadImages: false`를 넘겨 시작 화면에서 사진을 읽지 않음
 - 로그인 화면의 앱 버전은 각 앱 `main.dart`의 `appVersion` (pubspec.yaml의 version과 같게 올리기)
+
+## 카카오와 구글 로그인 (#90)
+
+> 앱은 SDK에서 ID 토큰을 받아 서버(`POST /auth/kakao`, `/auth/google`)에 보내고, 서버가 서명과 aud, nonce를 검증 (#50)
+
+```bash
+cd app/user_app                 # 또는 driver_app
+flutter run \
+  --dart-define=KAKAO_NATIVE_APP_KEY=<이 앱의 카카오 네이티브 앱 키> \
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=<구글 웹 클라이언트 ID>
+```
+
+- 키는 저장소에 넣지 않고 실행할 때 넘기기 (지도 시험 화면도 같은 `KAKAO_NATIVE_APP_KEY`를 씀)
+- 카카오 네이티브 앱 키는 키 하나에 패키지 이름 하나라 사용자 앱과 기사 앱이 서로 다른 키를 씀
+- 구글은 두 앱 모두 같은 웹 클라이언트 ID (안드로이드 클라이언트는 패키지 이름과 SHA-1로 자동으로 찾음, `google-services.json` 필요 없음)
+- 카카오 로그인이 끝나면 `kakao{네이티브 앱 키}://oauth`로 앱에 돌아옴 (매니페스트, 키는 `build.gradle.kts`가 `--dart-define` 값에서 넣음)
+
+| 앱 | 처음 보는 소셜 계정 | 연결 방법 |
+| --- | --- | --- |
+| 사용자 앱 | 일반 회원으로 자동 가입 | 없음 |
+| 기사 앱 | 로그인 안 됨 (`allow_signup: false`, 서버 안내 문구 그대로) | 사번 로그인 뒤 임시 홈의 **소셜 계정 연결** (설정 화면이 생기면 옮기기) |
+
+### 1) SHA-1과 키 해시 얻기
+
+- 같은 PC의 디버그 키로 두 앱을 서명하므로 두 앱의 값이 같음
+- 다른 PC에서 빌드하거나 배포용 서명 키를 만들면 그 값도 콘솔에 더 등록
+
+```powershell
+# SHA-1 (Android Studio에 들어 있는 keytool)
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v `
+  -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android
+
+# 위 SHA1 값을 카카오 키 해시로 바꾸기 (openssl 없이)
+$sha1 = '<SHA1 값, 콜론 포함>'
+[Convert]::ToBase64String(($sha1 -split ':' | ForEach-Object { [Convert]::ToByte($_, 16) }))
+```
+
+- 키 해시는 지도 시험 화면에서도 복사할 수 있음
+
+### 2) 카카오 Developers
+
+| 순서 | 메뉴 | 넣을 값 |
+| --- | --- | --- |
+| 1 | [앱] > [플랫폼 키] > [네이티브 앱 키] (사용자 앱용) | 패키지명 `com.kwukdt.seoulbike`, 키 해시 |
+| 2 | 같은 메뉴에서 네이티브 앱 키 추가 (기사 앱용) | 패키지명 `com.kwukdt.seoulbike.driver`, 같은 키 해시 |
+| 3 | [카카오 로그인] > [사용 설정] | 상태 ON |
+| 4 | [카카오 로그인] > [OpenID Connect] | 상태 ON (꺼져 있으면 ID 토큰이 오지 않음) |
+| 5 | [카카오 로그인] > [동의항목] | 닉네임 설정 (이메일은 비즈 앱에서만 받을 수 있음, 없어도 가입됨) |
+
+- 리다이렉트 URI: 앱 로그인은 등록할 것 없음 / 웹 카카오 로그인을 붙일 때 [REST API 키] [수정] > [리다이렉트 URI]에 웹 주소 등록
+
+### 3) Google Cloud 콘솔
+
+| 순서 | 메뉴 | 넣을 값 |
+| --- | --- | --- |
+| 1 | 프로젝트 만들기 | 예: seoul-bike |
+| 2 | [Google 인증 플랫폼] > [브랜딩] | 앱 이름 "서울 바이크", 지원 이메일, 개발자 연락처 |
+| 3 | [Google 인증 플랫폼] > [대상] | 외부, 테스트 중에는 로그인할 Gmail을 테스트 사용자로 추가 |
+| 4 | [클라이언트] > 클라이언트 만들기 > 웹 애플리케이션 | 이름만 ⇒ 나온 클라이언트 ID가 서버 `GOOGLE_CLIENT_IDS`와 앱 `GOOGLE_SERVER_CLIENT_ID` |
+| 5 | 같은 메뉴 > Android | 패키지 이름 `com.kwukdt.seoulbike`, SHA-1 |
+| 6 | 같은 메뉴 > Android 하나 더 | 패키지 이름 `com.kwukdt.seoulbike.driver`, 같은 SHA-1 |
+
+- 범위는 추가하지 않음 (기본 openid, email, profile)
+
+### 4) 서버 `.env`
+
+| 이름 | 값 |
+| --- | --- |
+| `GOOGLE_CLIENT_IDS` | 구글 웹 클라이언트 ID |
+| `KAKAO_CLIENT_IDS` | 사용자 앱 네이티브 앱 키, 기사 앱 네이티브 앱 키, REST API 키 (쉼표로) |
+| `KAKAO_REST_API_KEY` | REST API 키 (웹 카카오 로그인용) |
+
+### 막힐 때
+
+| 증상 | 확인할 것 |
+| --- | --- |
+| 카카오 "로그인 설정을 확인해 주세요 (misconfigured 등)" | 그 앱 키의 패키지명과 키 해시 |
+| 카카오 "ID 토큰 없음" | OpenID Connect 상태 |
+| 구글 창이 뜨자마자 닫히고 아무 안내 없음 | SHA-1, 패키지 이름, 테스트 사용자 (설정이 틀려도 취소로 올 때가 있음) |
+| 서버 "ID 토큰이 올바르지 않습니다: … audience" | `.env`의 클라이언트 ID 목록에 그 앱의 키가 있는지 |
+| 기사 앱 "연결된 계정이 없습니다" | 사번 로그인 뒤 소셜 계정 연결을 먼저 |
 
 ## 카카오 지도 패키지 후보
 
