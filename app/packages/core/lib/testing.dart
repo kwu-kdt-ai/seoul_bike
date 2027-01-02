@@ -45,3 +45,25 @@ ApiClient fakeApiClient(FakeServer server, TokenStore tokens, {void Function()? 
     ..httpClientAdapter = server;
   return ApiClient(tokens: tokens, dio: dio, onSessionExpired: onSessionExpired);
 }
+
+/// 가짜 카카오, 구글 SDK: 정해 둔 ID 토큰을 돌려주거나(null이면 취소), 오류 문구를 던짐
+class FakeSocialSignIn implements SbSocialSignIn {
+  FakeSocialSignIn({this.idToken = 'fake-id-token', this.nonce, this.error});
+
+  final String? idToken;
+  final String? nonce;
+  final String? error;
+  final List<SbSocialProvider> calls = [];
+  int signOuts = 0;
+
+  @override
+  Future<SbSocialCredential?> signIn(SbSocialProvider provider) async {
+    calls.add(provider);
+    if (error != null) throw SbSocialSignInException(error!);
+    final token = idToken;
+    return token == null ? null : SbSocialCredential(provider: provider, idToken: token, nonce: nonce);
+  }
+
+  @override
+  Future<void> signOut() async => signOuts++;
+}

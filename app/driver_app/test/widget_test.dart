@@ -28,7 +28,10 @@ void main() {
 
   testWidgets('로그인하면 홈 화면으로', (tester) async {
     final tokens = MemoryTokenStore();
-    final server = FakeServer({'POST /auth/login': (req) => (200, _login('driver'))});
+    final server = FakeServer({
+      'POST /auth/login': (req) => (200, _login('driver')),
+      'GET /auth/links': (req) => (200, <Object>[]),
+    });
     await tester.pumpWidget(
       SeoulBikeDriverApp(tokens: tokens, client: fakeApiClient(server, tokens), preloadImages: false),
     );
@@ -42,6 +45,7 @@ void main() {
 
     expect(find.textContaining('수연'), findsOneWidget);
     expect(find.text('로그아웃'), findsOneWidget);
+    expect(find.text('소셜 계정 연결'), findsOneWidget);
     expect(tokens.accessToken, 'a1');
   });
 

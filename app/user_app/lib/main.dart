@@ -13,7 +13,7 @@ void main() {
 
 /// 서울 바이크 사용자 앱 (com.kwukdt.seoulbike)
 class SeoulBikeUserApp extends StatefulWidget {
-  const SeoulBikeUserApp({super.key, required this.tokens, this.client, this.preloadImages = true});
+  const SeoulBikeUserApp({super.key, required this.tokens, this.client, this.preloadImages = true, this.socialSignIn});
 
   final TokenStore tokens;
 
@@ -22,6 +22,9 @@ class SeoulBikeUserApp extends StatefulWidget {
 
   /// 테스트에서는 false (시작 화면에서 사진을 읽지 않음)
   final bool preloadImages;
+
+  /// 테스트에서 가짜 카카오, 구글 SDK를 붙일 때만 넘김
+  final SbSocialSignIn? socialSignIn;
 
   @override
   State<SeoulBikeUserApp> createState() => _SeoulBikeUserAppState();
@@ -32,6 +35,7 @@ class _SeoulBikeUserAppState extends State<SeoulBikeUserApp> {
   late final ApiClient _client =
       widget.client ??
       ApiClient(tokens: widget.tokens, onSessionExpired: () => _gateKey.currentState?.sessionExpired());
+  late final SbSocialSignIn _socialSignIn = widget.socialSignIn ?? SdkSocialSignIn();
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +51,7 @@ class _SeoulBikeUserAppState extends State<SeoulBikeUserApp> {
         idLabel: '아이디',
         wrongRoleMessage: '기사와 관리자 계정은 기사 앱이나 관리자 웹을 이용해 주세요.',
         preloadImages: widget.preloadImages,
+        socialSignIn: _socialSignIn,
         homeBuilder: (context, user, logout) => UserHomeScreen(user: user, client: _client, onLogout: logout),
       ),
     );
