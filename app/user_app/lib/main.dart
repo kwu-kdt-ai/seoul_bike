@@ -13,13 +13,7 @@ void main() {
 
 /// 서울 바이크 사용자 앱 (com.kwukdt.seoulbike)
 class SeoulBikeUserApp extends StatefulWidget {
-  const SeoulBikeUserApp({
-    super.key,
-    required this.tokens,
-    this.client,
-    this.preloadImages = true,
-    this.socialSignIn,
-  });
+  const SeoulBikeUserApp({super.key, required this.tokens, this.client, this.preloadImages = true, this.socialSignIn});
 
   final TokenStore tokens;
 

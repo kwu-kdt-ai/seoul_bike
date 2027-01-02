@@ -131,7 +131,8 @@ void main() {
       final tokens = MemoryTokenStore()..accessToken = 'a1';
       final server = FakeServer({
         'GET /auth/links': (req) => (200, links),
-        'POST /auth/link': (req) => (200, {'provider': 'google', 'email': 'a@b.com', 'created_at': '2027-01-02T00:00:00'}),
+        'POST /auth/link': (req) =>
+            (200, {'provider': 'google', 'email': 'a@b.com', 'created_at': '2027-01-02T00:00:00'}),
       });
       await tester.pumpWidget(
         MaterialApp(

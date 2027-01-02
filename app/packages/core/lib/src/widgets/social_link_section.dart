@@ -83,10 +83,7 @@ class _SbSocialLinkSectionState extends State<SbSocialLinkSection> {
           Text(_error!, style: SbText.caption.copyWith(color: SbColors.danger)),
           const SizedBox(height: SbSpace.m),
         ],
-        for (final provider in SbSocialProvider.values) ...[
-          _row(provider),
-          const SizedBox(height: SbSpace.m),
-        ],
+        for (final provider in SbSocialProvider.values) ...[_row(provider), const SizedBox(height: SbSpace.m)],
       ],
     );
   }
