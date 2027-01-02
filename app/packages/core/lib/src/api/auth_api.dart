@@ -24,6 +24,40 @@ class AuthApi {
 
   Future<void> logout() => client.tokens.clear();
 
+  /// 카카오, 구글 로그인: SDK에서 받은 ID 토큰을 서버가 검증 (provider는 kakao 또는 google).
+  /// 사용자 앱은 처음 보는 계정이면 일반 회원으로 자동 가입,
+  /// 기사 앱은 allowSignup false ⇒ 연결 안 된 계정이면 404 (사번 로그인 후 연결 안내 문구).
+  Future<AuthSession> socialLogin({
+    required String provider,
+    required String idToken,
+    String? nonce,
+    bool allowSignup = true,
+  }) async {
+    final data = await client.post<Map<String, dynamic>>(
+      '/auth/$provider',
+      data: {'id_token': idToken, 'nonce': ?nonce, 'allow_signup': allowSignup},
+      options: ApiClient.noAuth(),
+    );
+    final session = AuthSession.fromJson(data);
+    await client.tokens.save(accessToken: session.accessToken, refreshToken: session.refreshToken);
+    return session;
+  }
+
+  /// 로그인된 계정에 카카오, 구글 계정 연결 (기사는 이걸 해야 소셜 로그인 가능)
+  Future<SocialLink> linkSocial({required String provider, required String idToken, String? nonce}) async {
+    final data = await client.post<Map<String, dynamic>>(
+      '/auth/link',
+      data: {'provider': provider, 'id_token': idToken, 'nonce': ?nonce},
+    );
+    return SocialLink.fromJson(data);
+  }
+
+  /// 이 계정에 연결된 소셜 계정 목록
+  Future<List<SocialLink>> socialLinks() async {
+    final data = await client.get<List<dynamic>>('/auth/links');
+    return [for (final item in data) SocialLink.fromJson(item as Map<String, dynamic>)];
+  }
+
   /// 일반 회원가입 (비밀번호 8~16자, 영문, 숫자, 특수문자 포함)
   Future<Map<String, dynamic>> signup({
     required String loginId,
@@ -88,4 +122,16 @@ class PasswordResetStart {
 
   final String message;
   final String resetToken;
+}
+
+/// 연결된 소셜 계정 (서버 SocialLinkOut)
+class SocialLink {
+  const SocialLink({required this.provider, this.email});
+
+  /// kakao | google
+  final String provider;
+  final String? email;
+
+  factory SocialLink.fromJson(Map<String, dynamic> json) =>
+      SocialLink(provider: json['provider'] as String, email: json['email'] as String?);
 }

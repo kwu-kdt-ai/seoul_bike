@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api/api_client.dart';
 import '../api/api_exception.dart';
 import '../api/auth_api.dart';
+import '../auth/social_sign_in.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import 'login_screen.dart';
@@ -30,6 +31,7 @@ class SbSessionGate extends StatefulWidget {
     required this.wrongRoleMessage,
     required this.homeBuilder,
     this.preloadImages = true,
+    this.socialSignIn,
   });
 
   final ApiClient client;
@@ -44,6 +46,9 @@ class SbSessionGate extends StatefulWidget {
   /// 시작 화면에서 사진을 미리 읽을지 (위젯 테스트에서는 그림을 읽지 않으므로 false)
   final bool preloadImages;
 
+  /// 카카오, 구글 SDK (테스트에서만 가짜를 넘김, 없으면 실제 SDK)
+  final SbSocialSignIn? socialSignIn;
+
   @override
   State<SbSessionGate> createState() => SbSessionGateState();
 }
@@ -52,6 +57,7 @@ enum _Stage { starting, loggedOut, wrongRole, loggedIn }
 
 class SbSessionGateState extends State<SbSessionGate> {
   late final AuthApi _auth = AuthApi(widget.client);
+  late final SbSocialSignIn _socialSignIn = widget.socialSignIn ?? SdkSocialSignIn();
   _Stage _stage = _Stage.starting;
 
   /// 시작 화면이 끝나면 갈 곳 (저장된 로그인 확인 결과)
@@ -93,6 +99,7 @@ class SbSessionGateState extends State<SbSessionGate> {
 
   Future<void> _logout() async {
     await _auth.logout();
+    await _socialSignIn.signOut();
     if (mounted) setState(() => _stage = _Stage.loggedOut);
   }
 
@@ -119,6 +126,7 @@ class SbSessionGateState extends State<SbSessionGate> {
           role: widget.role,
           idLabel: widget.idLabel,
           appVersion: widget.appVersion,
+          socialSignIn: _socialSignIn,
           onLoggedIn: (s) => _enter(SbUser(id: s.userId, name: s.name, role: s.role, districtName: s.districtName)),
         );
       case _Stage.wrongRole:

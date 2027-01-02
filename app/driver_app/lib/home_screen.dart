@@ -3,10 +3,17 @@ import 'package:seoulbike_core/seoulbike_core.dart';
 
 /// 임시 홈 화면 (2주차 "지시서와 오늘 작업 요약" 이슈에서 지시서 목록으로 교체)
 class DriverHomeScreen extends StatelessWidget {
-  const DriverHomeScreen({super.key, required this.user, required this.client, required this.onLogout});
+  const DriverHomeScreen({
+    super.key,
+    required this.user,
+    required this.client,
+    required this.socialSignIn,
+    required this.onLogout,
+  });
 
   final SbUser user;
   final ApiClient client;
+  final SbSocialSignIn socialSignIn;
   final VoidCallback onLogout;
 
   @override
@@ -33,6 +40,9 @@ class DriverHomeScreen extends StatelessWidget {
             onPressed: () =>
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SbMapTestScreen(client: client))),
           ),
+          const SizedBox(height: SbSpace.xxl),
+          // 카카오, 구글 계정 연결 (#90), 설정 화면이 생기면 옮기기
+          SbSocialLinkSection(authApi: AuthApi(client), socialSignIn: socialSignIn),
         ],
       ),
     );

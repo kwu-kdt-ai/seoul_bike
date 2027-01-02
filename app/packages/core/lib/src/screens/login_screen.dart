@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api/api_exception.dart';
 import '../api/auth_api.dart';
 import '../api/auth_session.dart';
+import '../auth/social_sign_in.dart';
 import '../theme/tokens.dart';
 import '../widgets/buttons.dart';
 import '../widgets/photo.dart';
@@ -13,7 +14,7 @@ import 'signup_screen.dart';
 /// 로그인 화면 (1차 디자인): 위는 사진과 로고, 아래는 흰 시트
 /// - 사용자 앱: 카카오, 구글 ⇒ 아이디 로그인 ⇒ 아이디 찾기 | 비밀번호 찾기 | 회원가입
 /// - 기사 앱: 사번 로그인 ⇒ 카카오, 구글 ⇒ 연결 안내
-/// 카카오, 구글 로그인은 콘솔 설정(#59) 전이라 누르면 준비 중 안내만 보여 줌
+/// 카카오, 구글: SDK로 ID 토큰을 받아 서버에 보냄 (#90). 사용자 앱은 첫 로그인 때 자동 가입, 기사 앱은 연결한 계정만.
 class SbLoginScreen extends StatefulWidget {
   const SbLoginScreen({
     super.key,
@@ -22,6 +23,7 @@ class SbLoginScreen extends StatefulWidget {
     required this.idLabel,
     required this.appVersion,
     required this.onLoggedIn,
+    this.socialSignIn,
   });
 
   final AuthApi authApi;
@@ -36,6 +38,9 @@ class SbLoginScreen extends StatefulWidget {
   final String appVersion;
   final ValueChanged<AuthSession> onLoggedIn;
 
+  /// 카카오, 구글 SDK (테스트에서만 가짜를 넘김, 없으면 실제 SDK)
+  final SbSocialSignIn? socialSignIn;
+
   @override
   State<SbLoginScreen> createState() => _SbLoginScreenState();
 }
@@ -44,7 +49,11 @@ class _SbLoginScreenState extends State<SbLoginScreen> {
   final _scroll = ScrollController();
   final _id = TextEditingController();
   final _password = TextEditingController();
+  late final SbSocialSignIn _socialSignIn = widget.socialSignIn ?? SdkSocialSignIn();
   bool _loading = false;
+
+  /// 카카오나 구글 창이 떠 있는 동안 (두 번 누르거나 아이디 로그인과 겹치지 않게)
+  bool _socialBusy = false;
   String? _idError;
   String? _passwordError;
 
@@ -52,9 +61,6 @@ class _SbLoginScreenState extends State<SbLoginScreen> {
 
   /// 사번을, 아이디를
   String get _idObject => '${widget.idLabel}${_isDriver ? '을' : '를'}';
-
-  /// 사번으로, 아이디로
-  String get _idMeans => '${widget.idLabel}${_isDriver ? '으로' : '로'}';
 
   @override
   void dispose() {
@@ -76,6 +82,7 @@ class _SbLoginScreenState extends State<SbLoginScreen> {
   });
 
   Future<void> _login() async {
+    if (_socialBusy) return;
     final id = _id.text.trim();
     final password = _password.text;
     setState(() {
@@ -105,7 +112,30 @@ class _SbLoginScreenState extends State<SbLoginScreen> {
     }
   }
 
-  void _social(String name) => showSbNotice(context, '$name 로그인은 준비 중이에요. $_idMeans 로그인해주세요.');
+  Future<void> _social(SbSocialProvider provider) async {
+    if (_socialBusy || _loading) return;
+    FocusScope.of(context).unfocus();
+    _socialBusy = true;
+    try {
+      final credential = await _socialSignIn.signIn(provider);
+      if (credential == null || !mounted) return; // 취소
+      final session = await widget.authApi.socialLogin(
+        provider: provider.apiName,
+        idToken: credential.idToken,
+        nonce: credential.nonce,
+        allowSignup: !_isDriver,
+      );
+      if (!mounted) return;
+      widget.onLoggedIn(session);
+    } on SbSocialSignInException catch (e) {
+      if (mounted) showSbNotice(context, e.message);
+    } on ApiException catch (e) {
+      // 서버 문구 그대로 (기사 앱에서 연결 안 된 계정이면 사번 로그인 뒤 연결 안내)
+      if (mounted) showSbNotice(context, e.message);
+    } finally {
+      _socialBusy = false;
+    }
+  }
 
   /// 회원가입이나 찾기 화면을 열고, 끝나고 돌아오면 결과를 알려 줌
   Future<void> _open(Widget page) async {
@@ -156,9 +186,9 @@ class _SbLoginScreenState extends State<SbLoginScreen> {
   }
 
   List<Widget> get _socialButtons => [
-    SbKakaoButton(onPressed: () => _social('카카오')),
+    SbKakaoButton(onPressed: () => _social(SbSocialProvider.kakao)),
     const SizedBox(height: SbSpace.m),
-    SbGoogleButton(onPressed: () => _social('구글')),
+    SbGoogleButton(onPressed: () => _social(SbSocialProvider.google)),
   ];
 
   List<Widget> get _idLogin => [

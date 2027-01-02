@@ -4,6 +4,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// flutter run/build의 --dart-define 값 (Flutter가 Base64로 묶어 "dart-defines"로 넘김)
+// 카카오 네이티브 앱 키를 저장소에 넣지 않고 매니페스트의 카카오 로그인 주소에도 쓰기 위함 (#90)
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.mapNotNull { encoded ->
+            val pair = String(java.util.Base64.getDecoder().decode(encoded)).split("=", limit = 2)
+            if (pair.size == 2) pair[0] to pair[1] else null
+        }
+        ?.toMap()
+        ?: emptyMap()
+
 android {
     namespace = "com.kwukdt.seoulbike"
     compileSdk = flutter.compileSdkVersion
@@ -27,6 +39,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // 카카오 로그인이 끝나고 돌아올 주소 kakao{네이티브 앱 키}://oauth (AndroidManifest.xml)
+        manifestPlaceholders["kakaoNativeAppKey"] = dartDefines["KAKAO_NATIVE_APP_KEY"] ?: ""
     }
 
     buildTypes {
